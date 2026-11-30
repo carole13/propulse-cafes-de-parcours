@@ -133,7 +133,8 @@ export const getAdminState = createServerFn({ method: "GET" }).handler(async ():
 
 function githubError(e: unknown): AdminResult {
   const status = (e as { status?: number }).status;
-  console.error("Espace équipe : GitHub", e);
+  // Le code (401, 403, 404…) est écrit en clair dans les logs Lovable pour le diagnostic.
+  console.error(`Espace équipe : GitHub a répondu ${status ?? "sans code"}`, e);
   if (status === 409 || status === 422) {
     return { ok: false, error: "Le fichier a changé entre-temps. Recharge la page et réessaie." };
   }
