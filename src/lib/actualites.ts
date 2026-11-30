@@ -90,7 +90,7 @@ export function parseVideoUrl(input: string): Video | null {
   return null;
 }
 
-const newsSchema = z.object({
+export const newsSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/, "id en minuscules, chiffres et tirets"),
   /** Date de publication, AAAA-MM-JJ. */
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "date au format AAAA-MM-JJ"),

@@ -13,7 +13,7 @@ import type { EventRow } from "./content.functions";
 
 export const FILE_CIRCLE_PREFIX = "cercle-";
 
-const circleSchema = z.object({
+export const circleSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/, "id en minuscules, chiffres et tirets"),
   title: z.string().min(1),
   description: z.string().nullable().optional(),

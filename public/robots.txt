@@ -1,16 +1,21 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /equipe
 
 User-agent: Bingbot
 Allow: /
+Disallow: /equipe
 
 User-agent: Twitterbot
 Allow: /
+Disallow: /equipe
 
 User-agent: facebookexternalhit
 Allow: /
+Disallow: /equipe
 
 User-agent: *
 Allow: /
+Disallow: /equipe
 
 Sitemap: https://propulse-students.lovable.app/sitemap.xml

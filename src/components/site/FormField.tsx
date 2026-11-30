@@ -40,7 +40,9 @@ export function TextAreaField({
   value,
   className,
   ...rest
-}: Common & TextareaHTMLAttributes<HTMLTextAreaElement> & { value: string }) {
+}: Common & TextareaHTMLAttributes<HTMLTextAreaElement> & { value?: string }) {
+  // Le compteur ne s'affiche que pour un champ contrôlé (valeur connue).
+  const counted = Boolean(maxLength) && value !== undefined;
   const t = useCopy(COPY);
   return (
     <div className="space-y-1.5">
@@ -54,15 +56,15 @@ export function TextAreaField({
         value={value}
         maxLength={maxLength}
         aria-invalid={!!error}
-        aria-describedby={`${id}-count${error ? ` ${id}-error` : ""}`}
+        aria-describedby={[counted && `${id}-count`, error && `${id}-error`].filter(Boolean).join(" ") || undefined}
         className={cn(fieldClass, "resize-y", error && "border-destructive", className)}
         {...rest}
       />
       <div className="flex justify-between gap-4">
         {error ? <p id={`${id}-error`} className="text-sm font-semibold text-destructive">{error}</p> : <span />}
-        {maxLength && (
+        {counted && (
           <p id={`${id}-count`} className="text-xs text-brand-ink" aria-live="polite">
-            {value.length}/{maxLength}
+            {value?.length ?? 0}/{maxLength}
           </p>
         )}
       </div>

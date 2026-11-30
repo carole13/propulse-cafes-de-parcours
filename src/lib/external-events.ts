@@ -9,7 +9,7 @@ import { z } from "zod";
 import raw from "@/data/evenements-externes.json";
 import type { EventRow } from "./content.functions";
 
-const externalEventSchema = z.object({
+export const externalEventSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/, "id en minuscules, chiffres et tirets"),
   title: z.string().min(1),
   description: z.string().nullable().optional(),
