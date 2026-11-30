@@ -6,7 +6,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BarChart3, ExternalLink, LogOut, Rocket, Sheet, Trash2 } from "lucide-react";
+import { BarChart3, ExternalLink, Eye, EyeOff, LogOut, Rocket, Sheet, Trash2 } from "lucide-react";
 import {
   adminAddCircle,
   adminAddEvent,
@@ -40,6 +40,15 @@ const COPY = defineCopy({
     loginIntro: "Accès réservé à l'équipe Pro'pulse.",
     password: "Mot de passe",
     login: "Se connecter",
+    loggingIn: "Connexion…",
+    show: "Afficher le mot de passe",
+    hide: "Masquer le mot de passe",
+    waitCaptcha: "Vérification anti-robot en cours… Réessaie dans une seconde.",
+    loginErrors: {
+      wrong: "Mot de passe incorrect. Vérifie les majuscules et les espaces (bouton « Afficher »).",
+      captcha: "La vérification anti-robot a échoué. Recharge la page et réessaie.",
+      config: "L'espace équipe n'est pas encore activé (secret ADMIN_PASSWORD manquant ou trop court).",
+    },
     notConfigured:
       "L'espace équipe n'est pas encore activé : ajouter le secret ADMIN_PASSWORD dans Lovable (voir outils/espace-equipe.md).",
     logout: "Se déconnecter",
@@ -94,6 +103,15 @@ const COPY = defineCopy({
     loginIntro: "Restricted to the Pro'pulse team.",
     password: "Password",
     login: "Log in",
+    loggingIn: "Logging in…",
+    show: "Show password",
+    hide: "Hide password",
+    waitCaptcha: "Anti-bot check in progress… Try again in a second.",
+    loginErrors: {
+      wrong: "Wrong password. Check capital letters and spaces (“Show” button).",
+      captcha: "The anti-bot check failed. Reload the page and try again.",
+      config: "The team area isn't enabled yet (ADMIN_PASSWORD secret missing or too short).",
+    },
     notConfigured:
       "The team area isn't enabled yet: add the ADMIN_PASSWORD secret in Lovable (see outils/espace-equipe.md).",
     logout: "Log out",
@@ -166,6 +184,7 @@ function Login({ configured, t }: { configured: boolean; t: Copy }) {
   const router = useRouter();
   const login = useServerFn(adminLogin);
   const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [widgetKey, setWidgetKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -175,14 +194,16 @@ function Login({ configured, t }: { configured: boolean; t: Copy }) {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!token) return;
+    if (!password) return;
+    // Le jeton anti-robot arrive parfois une seconde après l'affichage de la page.
+    if (!token) return setError(t.waitCaptcha);
     setPending(true);
     setError(null);
     try {
       const res = await login({ data: { password, turnstileToken: token } });
       if (res.ok) await router.invalidate();
       else {
-        setError(res.error);
+        setError(t.loginErrors[res.code]);
         setToken(null);
         setWidgetKey((k) => k + 1);
       }
@@ -196,23 +217,36 @@ function Login({ configured, t }: { configured: boolean; t: Copy }) {
   return (
     <form onSubmit={onSubmit} className="mt-8 max-w-md space-y-5 rounded-2xl bg-brand-white p-6 ring-1 ring-border">
       <p className="text-brand-ink">{t.loginIntro}</p>
-      <TextField
-        id="admin-password"
-        type="password"
-        label={t.password}
-        autoComplete="current-password"
-        required
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
+      <div className="space-y-2">
+        <TextField
+          id="admin-password"
+          type={show ? "text" : "password"}
+          label={t.password}
+          autoComplete="current-password"
+          autoCapitalize="none"
+          spellCheck={false}
+          required
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setError(null);
+          }}
+          error={error ?? undefined}
+        />
+        <button
+          type="button"
+          onClick={() => setShow((s) => !s)}
+          aria-pressed={show}
+          aria-controls="admin-password"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline"
+        >
+          {show ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+          {show ? t.hide : t.show}
+        </button>
+      </div>
       <Turnstile key={widgetKey} onToken={setToken} />
-      {error && (
-        <p role="alert" className="text-sm font-semibold text-destructive">
-          {error}
-        </p>
-      )}
-      <Button type="submit" disabled={pending || !token || !password}>
-        {t.login}
+      <Button type="submit" disabled={pending || !password}>
+        {pending ? t.loggingIn : t.login}
       </Button>
     </form>
   );

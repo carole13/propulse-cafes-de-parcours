@@ -45,22 +45,21 @@ async function verifyTurnstile(token: string): Promise<boolean> {
 
 /* ---------------------------------------------------------------- Connexion */
 
+/** Le `code` permet d'afficher le message d'erreur dans la langue du site. */
+export type LoginResult = { ok: true } | { ok: false; code: "config" | "captcha" | "wrong" };
+
 export const adminLogin = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ password: z.string().min(1).max(200), turnstileToken: z.string().min(1) }).parse(d))
-  .handler(async ({ data }): Promise<AdminResult> => {
+  .handler(async ({ data }): Promise<LoginResult> => {
     const auth = await import("./admin-auth.server");
-    if (!auth.adminConfigured()) {
-      return { ok: false, error: "L'espace équipe n'est pas encore activé (secret ADMIN_PASSWORD manquant dans Lovable)." };
-    }
-    if (!(await verifyTurnstile(data.turnstileToken))) {
-      return { ok: false, error: "La vérification anti-robot a échoué. Réessaie." };
-    }
+    if (!auth.adminConfigured()) return { ok: false, code: "config" };
+    if (!(await verifyTurnstile(data.turnstileToken))) return { ok: false, code: "captcha" };
     if (!(await auth.checkPassword(data.password))) {
       await new Promise((r) => setTimeout(r, 800)); // ralentit les essais en série
-      return { ok: false, error: "Mot de passe incorrect." };
+      return { ok: false, code: "wrong" };
     }
     await auth.openSession();
-    return { ok: true, message: "Connecté·e" };
+    return { ok: true };
   });
 
 export const adminLogout = createServerFn({ method: "POST" }).handler(async () => {
