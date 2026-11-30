@@ -4,7 +4,7 @@
  * Each call verifies the Cloudflare Turnstile token server-side first.
  */
 import { createServerFn } from "@tanstack/react-start";
-import { contactSchema, registrationSchema, type RegistrationInput } from "./validation";
+import { contactSchema, newsletterSchema, registrationSchema, type RegistrationInput } from "./validation";
 import { findFileCircle, isFileCircleId, sheetTabName } from "./circles-file";
 
 /** Le `code` permet au formulaire d'afficher le message dans la langue du site. */
@@ -196,5 +196,26 @@ export const sendContactMessage = createServerFn({ method: "POST" })
         "Répondre à cet e-mail écrit directement à cette personne.",
       ],
     });
+    return { ok: true };
+  });
+
+/** Inscription à la newsletter : rangée dans le tableur « newsletter » du compte Pro'pulse. */
+export const subscribeNewsletter = createServerFn({ method: "POST" })
+  .inputValidator((d) => newsletterSchema.parse(d))
+  .handler(async ({ data }): Promise<Result> => {
+    if (!(await verifyTurnstile(data.turnstileToken))) {
+      return { ok: false, code: "captcha", error: "La vérification anti-robot a échoué. Merci de réessayer." };
+    }
+    const { callNewsletter } = await import("./newsletter.server");
+    const res = await callNewsletter({
+      action: "subscribe",
+      email: data.email,
+      firstName: data.firstName,
+      lang: data.lang,
+    });
+    if (res.ok !== true) {
+      console.error("Newsletter : inscription refusée", res);
+      return { ok: false, code: "error", error: "Oups, l'inscription n'a pas pu être enregistrée. Réessaie dans un instant." };
+    }
     return { ok: true };
   });

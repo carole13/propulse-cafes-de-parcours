@@ -61,6 +61,7 @@ sans compétition.
 | `src/routes/parcours.*` | Interviews et articles (masqués du menu tant qu'il n'y en a aucun) |
 | `src/routes/a-propos.tsx` | À propos, équipe, formulaire pour les pros |
 | `src/routes/equipe.tsx` + `src/lib/admin*.ts`, `github.server.ts` | Espace équipe privé (mot de passe) : ajoute/retire cercles, vidéos, événements par commit GitHub. Voir `outils/espace-equipe.md` |
+| `src/routes/newsletter.tsx` + `src/lib/newsletter.server.ts` + `outils/google-sheets/newsletter.gs` | Newsletter : inscription, annonce d'un cercle (bouton « Annoncer » de l'espace équipe), désinscription en un clic |
 | `src/routes/mentions-legales.tsx`, `confidentialite.tsx` | Pages légales (en FR et en EN) |
 | `src/components/site/` | En-tête (bouton FR/EN), pied de page, cartes, calendrier, formulaires, etc. |
 | `src/lib/brand.ts` | Constantes : nom, e-mail, Instagram, URL du site, clé publique Turnstile, URL du flux Behold |
@@ -141,7 +142,8 @@ La documentation détaillée est dans `src/data/README.md`.
   - `RESEND_API_KEY` ;
   - `CONTACT_NOTIFY_EMAIL` ;
   - `GOOGLE_SHEET_WEBHOOK_URL` et `GOOGLE_SHEET_SECRET` (formulaire des cercles → Google Sheet) ;
-  - `ADMIN_PASSWORD`, `GITHUB_TOKEN` et `GOOGLE_SHEET_URL` (facultatif) pour l'espace équipe.
+  - `ADMIN_PASSWORD`, `GITHUB_TOKEN` et `GOOGLE_SHEET_URL` (facultatif) pour l'espace équipe ;
+  - `NEWSLETTER_WEBHOOK_URL` et `NEWSLETTER_SECRET` pour la newsletter (tableur du compte Pro'pulse).
 - **Les clés publiques peuvent être dans le code** : clé publique Turnstile, URL du flux Behold, URL et clé `publishable` Supabase dans `.env`.
 - **Services** (tous en plan gratuit) :
   - **Cloudflare Turnstile** : anti-robot des formulaires, pour le hostname `propulse-students.lovable.app` ;

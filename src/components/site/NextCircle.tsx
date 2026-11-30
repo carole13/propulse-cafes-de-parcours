@@ -22,6 +22,7 @@ const COPY = defineCopy({
     soonTitle: "Le prochain cercle sera bientôt annoncé.",
     soonBefore: "Suis-nous sur",
     soonAfter: "pour ne rien rater.",
+    soonNewsletter: "Être prévenu·e par e-mail",
     newTab: "(nouvel onglet)",
   },
   en: {
@@ -35,6 +36,7 @@ const COPY = defineCopy({
     soonTitle: "The next circle will be announced soon.",
     soonBefore: "Follow us on",
     soonAfter: "so you don't miss it.",
+    soonNewsletter: "Get notified by email",
     newTab: "(new tab)",
   },
 });
@@ -136,6 +138,9 @@ export function NextCircle({ event: raw }: { event: EventRow | null }) {
             </a>{" "}
             {t.soonAfter}
           </p>
+          <Link to="/newsletter" className={`${buttonVariants({ size: "lg" })} mt-6`}>
+            {t.soonNewsletter}
+          </Link>
         </>
       )}
     </section>

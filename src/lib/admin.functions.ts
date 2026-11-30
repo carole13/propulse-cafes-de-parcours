@@ -380,3 +380,77 @@ export const adminRemove = createServerFn({ method: "POST" })
       return githubError(e);
     }
   });
+
+/* ---------------------------------------------------------------- Newsletter */
+
+/**
+ * Annonce d'un cercle aux abonnés de la newsletter (e-mail envoyé depuis le Gmail du compte Pro'pulse).
+ * À faire APRÈS la publication dans Lovable, sinon le lien de l'e-mail mène à une page pas encore en ligne.
+ */
+export const adminAnnounce = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string().regex(/^[a-z0-9-]+$/) }).parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!(await requireLogin())) return NOT_LOGGED;
+    const nl = await import("./newsletter.server");
+    if (!nl.newsletterConfigured()) {
+      return { ok: false, error: "Newsletter pas encore branchée : secrets NEWSLETTER_WEBHOOK_URL et NEWSLETTER_SECRET manquants dans Lovable." };
+    }
+    // Le cercle tel qu'il est publié sur le site (fichier embarqué), pour que l'e-mail corresponde à la page.
+    const { findFileCircle } = await import("./circles-file");
+    const circle = findFileCircle(`cercle-${data.id}`);
+    if (!circle) {
+      return { ok: false, error: "Ce cercle n'est pas encore en ligne : publie d'abord dans Lovable, puis annonce-le." };
+    }
+    if (circle.hidden) return { ok: false, error: "Ce cercle est masqué (test) : il ne peut pas être annoncé." };
+    if (new Date(circle.start_at).getTime() < Date.now()) return { ok: false, error: "Ce cercle est déjà passé." };
+    const { formatDay, formatTime, capitalize } = await import("./format");
+    const { SITE_URL } = await import("./brand");
+    const en = circle.en ?? {};
+    const text = (lang: "fr" | "en") => {
+      const title = lang === "en" ? (en.title ?? circle.title) : circle.title;
+      const location = lang === "en" ? (en.location ?? circle.location) : circle.location;
+      const when = `${capitalize(formatDay(circle.start_at, lang))}, ${formatTime(circle.start_at, lang)}`;
+      const who = circle.speaker_name
+        ? `${lang === "en" ? "With" : "Avec"} ${circle.speaker_name}${
+            (lang === "en" ? (en.speaker_role ?? circle.speaker_role) : circle.speaker_role)
+              ? `, ${lang === "en" ? (en.speaker_role ?? circle.speaker_role) : circle.speaker_role}`
+              : ""
+          }`
+        : "";
+      return lang === "en"
+        ? {
+            subject: `New Pro'pulse circle: ${title}`,
+            body: [`A new circle is coming up: ${title}.`, "", when, location ?? "", who, "", "Seats are limited."]
+              .filter((l, i, a) => l !== "" || a[i - 1] !== "")
+              .join("\n"),
+            cta: "Request your seat",
+          }
+        : {
+            subject: `Nouveau cercle Pro'pulse : ${title}`,
+            body: [`Un nouveau cercle arrive : ${title}.`, "", when, location ?? "", who, "", "Les places sont limitées."]
+              .filter((l, i, a) => l !== "" || a[i - 1] !== "")
+              .join("\n"),
+            cta: "Demander ta place",
+          };
+    };
+    const res = await nl.callNewsletter({
+      action: "announce",
+      fr: text("fr"),
+      en: text("en"),
+      url: `${SITE_URL}/agenda/cercle-${data.id}`,
+      unsubscribeBase: nl.newsletterUrl(),
+    });
+    if (res.ok === true) {
+      return { ok: true, message: `Annonce envoyée à ${res.sent ?? 0} abonné·e(s).` };
+    }
+    if (res.code === "quota") {
+      return {
+        ok: false,
+        error: `Gmail limite les envois : il reste ${res.remaining ?? 0} e-mails aujourd'hui pour ${res.needed ?? "?"} abonné·e(s). Réessaie demain.`,
+      };
+    }
+    if (res.code === "forbidden") {
+      return { ok: false, error: "Le script newsletter refuse le mot de passe : NEWSLETTER_SECRET doit être identique à la ligne SECRET du script." };
+    }
+    return { ok: false, error: "L'envoi de la newsletter a échoué. Vérifie le script du tableur newsletter (voir les logs)." };
+  });

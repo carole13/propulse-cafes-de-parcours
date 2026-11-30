@@ -6,8 +6,9 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BarChart3, ExternalLink, Eye, EyeOff, LogOut, Pencil, Rocket, Sheet, Trash2 } from "lucide-react";
+import { BarChart3, ExternalLink, Eye, EyeOff, LogOut, Megaphone, Pencil, Rocket, Sheet, Trash2 } from "lucide-react";
 import {
+  adminAnnounce,
   adminAddCircle,
   adminAddEvent,
   adminAddVideo,
@@ -66,6 +67,9 @@ const COPY = defineCopy({
     empty: "Rien pour l'instant.",
     remove: "Retirer",
     edit: "Modifier",
+    announce: "Annoncer",
+    confirmAnnounce: (title: string) =>
+      `Envoyer un e-mail à tous les abonnés de la newsletter pour « ${title} » ?\n\nLe cercle doit déjà être publié sur le site (Lovable → Publier), sinon le lien de l'e-mail ne marchera pas.`,
     editing: (title: string) => `Modifier « ${title} »`,
     save: "Enregistrer les modifications",
     cancel: "Annuler",
@@ -133,6 +137,9 @@ const COPY = defineCopy({
     empty: "Nothing yet.",
     remove: "Remove",
     edit: "Edit",
+    announce: "Announce",
+    confirmAnnounce: (title: string) =>
+      `Email all newsletter subscribers about “${title}”?\n\nThe circle must already be published on the site (Lovable → Publish), otherwise the link in the email won't work.`,
     editing: (title: string) => `Edit “${title}”`,
     save: "Save changes",
     cancel: "Cancel",
@@ -386,6 +393,7 @@ function Section({
 }) {
   const lang = useLang();
   const remove = useServerFn(adminRemove);
+  const announce = useServerFn(adminAnnounce);
   const [busy, setBusy] = useState<string | null>(null);
   // null : fermé ; "add" : ajout ; Item : modification de cet élément.
   const [mode, setMode] = useState<null | "add" | Item>(null);
@@ -413,7 +421,7 @@ function Section({
       ) : (
         <ul className="mt-4 divide-y divide-border">
           {items.map((it) => (
-            <li key={it.id} className="flex items-center gap-3 py-3">
+            <li key={it.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
               <span className="w-20 shrink-0 text-xs font-semibold text-brand-ink">
                 {formatShortDate(it.date.length === 10 ? `${it.date}T12:00:00+01:00` : it.date, lang)}
                 {" "}
@@ -431,6 +439,26 @@ function Section({
               >
                 <Pencil className="size-4" aria-hidden="true" /> {t.edit}
               </button>
+              {kind === "cercles" && (
+                <button
+                  type="button"
+                  disabled={busy !== null}
+                  onClick={async () => {
+                    if (!window.confirm(t.confirmAnnounce(it.title))) return;
+                    setBusy(it.id);
+                    try {
+                      onDone(await announce({ data: { id: it.id } }));
+                    } catch {
+                      onDone({ ok: false, error: t.network });
+                    } finally {
+                      setBusy(null);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-brand-blue hover:bg-brand-mist disabled:opacity-50"
+                >
+                  <Megaphone className="size-4" aria-hidden="true" /> {t.announce}
+                </button>
+              )}
               <button
                 type="button"
                 disabled={busy !== null}

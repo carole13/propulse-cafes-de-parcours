@@ -98,3 +98,37 @@ Version : Nouvelle version → Déployer**. L'adresse `/exec` ne change pas.
 - La colonne « Statut » est libre (« retenu·e », « liste d'attente »…). Seul le mot « retenu » compte
   pour le menu de rappel.
 - Si le tableur change de propriétaire (ex. compte de l'équipe), les rappels partiront de ce nouveau compte.
+
+---
+
+# Newsletter (tableur « newsletter » du compte Pro'pulse)
+
+La page **/newsletter** du site (lien à mettre en bio Instagram / Linktree :
+https://propulse-students.lovable.app/newsletter) range chaque inscription dans l'onglet **« Abonnés »**
+du tableur newsletter. Dans l'espace équipe, le bouton **« Annoncer »** d'un cercle envoie un e-mail simple
+à tous les abonnés actifs, avec un lien de désinscription en un clic.
+
+## Installation (une fois, connecté·e au compte Pro'pulse, en fenêtre privée)
+
+1. Ouvrir le tableur newsletter → **Extensions → Apps Script**.
+2. Tout effacer, coller le contenu de **`newsletter.gs`** (ce dossier, sur GitHub → bouton Copier).
+3. Ligne `const SECRET = "…"` : mettre un mot de passe long inventé (peut être différent de celui des
+   inscriptions). Enregistrer (Cmd + S).
+4. **Déployer → Nouveau déploiement → Application Web** : « Moi » et **« Tout le monde »** → Déployer →
+   autoriser (Advanced → Go to… → Allow). Copier l'adresse `/exec`.
+5. Dans Lovable → Secrets : `NEWSLETTER_WEBHOOK_URL` = l'adresse `/exec`, `NEWSLETTER_SECRET` = le mot de
+   passe de l'étape 3. Puis **Publier**.
+
+## Annoncer un cercle
+
+1. Ajouter le cercle (espace équipe), puis **Publier** dans Lovable : la page doit être en ligne.
+2. Espace équipe → bouton **« Annoncer »** sur le cercle → confirmer.
+3. Chaque abonné reçoit l'e-mail dans sa langue (français ou anglais). L'envoi est noté dans l'onglet « Envois ».
+
+## À savoir
+
+- **Limite Gmail** : environ 100 e-mails par jour pour un compte Gmail gratuit. Au-delà, le site prévient
+  et il faut réessayer le lendemain.
+- **Désinscription** : le lien de chaque e-mail passe la ligne à « désinscrit » (elle reste pour l'historique ;
+  la supprimer à la main si la personne demande l'effacement de ses données).
+- Se réinscrire avec la même adresse réactive simplement la ligne (pas de doublon).

@@ -66,6 +66,7 @@ const MSG = {
     motivation: "Dis-nous en quelques mots pourquoi ce cercle t'intéresse.",
     max: (n: number) => `${n} caractères maximum.`,
     consent: "Ton accord est nécessaire pour t'inscrire.",
+    newsletterConsent: "Coche la case pour recevoir la newsletter.",
     captcha: "La vérification anti-robot n'est pas encore terminée : attends quelques secondes, puis renvoie.",
     name: "Votre nom est requis.",
     proEmail: "Votre email est requis.",
@@ -85,6 +86,7 @@ const MSG = {
     motivation: "Tell us in a few words why this circle interests you.",
     max: (n: number) => `${n} characters maximum.`,
     consent: "We need your consent to register you.",
+    newsletterConsent: "Tick the box to receive the newsletter.",
     captcha: "The anti-bot check isn't finished yet: wait a few seconds, then send again.",
     name: "Please enter your name.",
     proEmail: "Please enter your email.",
@@ -140,3 +142,23 @@ export function makeContactSchema(lang: Lang = "fr") {
 }
 export const contactSchema = makeContactSchema("fr");
 export type ContactInput = z.infer<typeof contactSchema>;
+
+/** Inscription à la newsletter : toute adresse valide (pas seulement universitaire). */
+export function makeNewsletterSchema(lang: Lang = "fr") {
+  const m = MSG[lang];
+  return z.object({
+    firstName: z.string().trim().max(80).optional().default(""),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .min(1, m.email)
+      .max(255)
+      .regex(/^[\x21-\x7E]*$/, m.emailAccent)
+      .email(m.emailInvalid),
+    lang: z.enum(["fr", "en"]).default("fr"),
+    consent: z.literal(true, { errorMap: () => ({ message: m.newsletterConsent }) }),
+    turnstileToken: z.string().min(1, m.captcha),
+  });
+}
+export const newsletterSchema = makeNewsletterSchema("fr");

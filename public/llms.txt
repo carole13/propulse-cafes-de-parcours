@@ -9,6 +9,7 @@ Les places de chaque cercle sont limitées et attribuées sur demande, par messa
 - [Accueil](https://propulse-students.lovable.app/): le principe des cercles et le prochain cercle annoncé
 - [Agenda](https://propulse-students.lovable.app/agenda): les cercles Pro'pulse et une sélection de forums, salons et conférences pour étudiants en communication à Paris
 - [Actualités](https://propulse-students.lovable.app/actualites): interviews vidéo de professionnels sur leur parcours et leur métier
+- [Newsletter](https://propulse-students.lovable.app/newsletter): s'inscrire pour recevoir un e-mail à chaque nouveau cercle
 - [À propos](https://propulse-students.lovable.app/a-propos): le projet, son cadre et le formulaire pour les professionnels qui veulent intervenir
 
 ## Optional

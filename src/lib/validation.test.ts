@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { registrationSchema, ACADEMIC_EMAIL_MESSAGE } from "./validation";
+import { newsletterSchema, registrationSchema, ACADEMIC_EMAIL_MESSAGE } from "./validation";
 
 const base = {
   eventId: "8b1f7c1e-5d6a-4b9e-9f2a-1c3d4e5f6a7b",
@@ -68,5 +68,14 @@ describe("registration rules", () => {
     expect(r.success).toBe(false);
     if (!r.success) expect(r.error.issues[0]?.message).toContain("accent");
     expect(registrationSchema.safeParse({ ...base, email: "carole.guinard@assas-universite.org" }).success).toBe(true);
+  });
+
+  it("newsletter: any valid address, consent required", () => {
+    const ok = { email: "Lea@Gmail.com", consent: true as const, turnstileToken: "tok" };
+    const r = newsletterSchema.safeParse(ok);
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.email).toBe("lea@gmail.com");
+    expect(newsletterSchema.safeParse({ ...ok, consent: false }).success).toBe(false);
+    expect(newsletterSchema.safeParse({ ...ok, email: "pas-un-mail" }).success).toBe(false);
   });
 });
