@@ -52,6 +52,21 @@ function dayKey(iso: string | Date) {
     day: "2-digit",
   }).format(typeof iso === "string" ? new Date(iso) : iso);
 }
+/** Tous les jours (Paris) couverts par un événement : un seul, ou du premier au dernier (14 max). */
+function eventDays(e: EventRow): string[] {
+  const first = dayKey(e.start_at);
+  if (!e.end_at) return [first];
+  const last = dayKey(e.end_at);
+  const days = [first];
+  const d = new Date(`${first}T12:00:00Z`);
+  while (days.length < 14) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    const k = d.toISOString().slice(0, 10);
+    if (k > last) break;
+    days.push(k);
+  }
+  return days;
+}
 const monthKey = (y: number, m: number) => `${y}-${String(m + 1).padStart(2, "0")}`;
 const keyOf = (y: number, m: number, d: number) =>
   `${monthKey(y, m)}-${String(d).padStart(2, "0")}`;
@@ -87,8 +102,7 @@ export function EventCalendar({ events }: { events: EventRow[] }) {
   const byDay = useMemo(() => {
     const map = new Map<string, EventRow[]>();
     for (const e of events) {
-      const k = dayKey(e.start_at);
-      map.set(k, [...(map.get(k) ?? []), e]);
+      for (const k of eventDays(e)) map.set(k, [...(map.get(k) ?? []), e]);
     }
     return map;
   }, [events]);
@@ -112,7 +126,7 @@ export function EventCalendar({ events }: { events: EventRow[] }) {
     setSelected(null);
   };
 
-  const monthEvents = events.filter((e) => dayKey(e.start_at).startsWith(monthKey(y, m)));
+  const monthEvents = events.filter((e) => eventDays(e).some((k) => k.startsWith(monthKey(y, m))));
   const shown = selected ? (byDay.get(selected) ?? []) : monthEvents;
 
   return (

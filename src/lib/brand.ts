@@ -1,11 +1,15 @@
 /** Central brand constants for Pro'pulse. */
 export const BRAND_NAME = "Pro'pulse";
-export const SITE_TITLE = "Pro'pulse | Rencontres informelles entre étudiants et pros";
+/*
+ * Titre et description de l'accueil : écrits avec les mots que les étudiants tapent dans Google
+ * ou demandent à une IA (rencontrer des pros, quoi faire plus tard, orientation, Paris).
+ */
+export const SITE_TITLE = "Pro'pulse : rencontres étudiants et pros à Paris pour trouver ta voie";
 export const SITE_DESCRIPTION =
-  "Des cercles de rencontres informelles entre étudiants et professionnels, comme autour d'un café. Sans évaluation, sans compétition.";
-export const SITE_TITLE_EN = "Pro'pulse | Informal meetups between students and professionals";
+  "Tu ne sais pas quoi faire plus tard ? Chaque mois à Paris, Pro'pulse réunit des étudiants et un·e pro autour d'un café pour parler métiers et parcours, sans évaluation.";
+export const SITE_TITLE_EN = "Pro'pulse: student–professional meetups in Paris to find your path";
 export const SITE_DESCRIPTION_EN =
-  "Small, informal circles where students meet professionals over a coffee in Paris. No evaluation, no competition.";
+  "Not sure what to do later? Every month in Paris, Pro'pulse brings students and a professional together over coffee to talk about jobs and career paths, with no evaluation.";
 export const INSTAGRAM_URL = "https://www.instagram.com/propulse.students/";
 export const INSTAGRAM_HANDLE = "@propulse.students";
 

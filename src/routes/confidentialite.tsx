@@ -51,7 +51,7 @@ function Privacy() {
             </p>
             <h2>Data we collect</h2>
             <p>
-              Circle registration: first name, last name, student email, phone number, motivation, questions.
+              Circle registration: first name, last name, student email, phone number, motivation, questions. Newsletter: email address and, optionally, first name (kept until you unsubscribe, using the link in every email).
               Contact form: name, email, company/position, message.
             </p>
             <h2>Purpose and legal basis</h2>
@@ -77,8 +77,9 @@ function Privacy() {
             <ul>
               <li>Lovable (hosting of the website and database);</li>
               <li>
-                Google (Google Sheets: seat requests for circles are stored in a spreadsheet that
-                only the Pro'pulse team can open);
+                Google (Google Sheets and Gmail: seat requests, messages from professionals and newsletter
+                subscriptions are stored in spreadsheets that only the Pro'pulse team can open; newsletter
+                emails are sent from the Pro'pulse Gmail account);
               </li>
               <li>Cloudflare Turnstile (anti-bot protection on forms: IP address, browser);</li>
               <li>
@@ -107,7 +108,7 @@ function Privacy() {
             </p>
             <h2>Données collectées</h2>
             <p>
-              Inscription à un cercle : prénom, nom, email académique, téléphone, motivation, questions.
+              Inscription à un cercle : prénom, nom, email académique, téléphone, motivation, questions. Newsletter : adresse e-mail et, si tu le donnes, ton prénom (gardés jusqu'à ta désinscription, possible en un clic depuis chaque e-mail).
               Formulaire de contact : nom, email, entreprise/poste, message.
             </p>
             <h2>Finalité et base légale</h2>
@@ -133,8 +134,9 @@ function Privacy() {
             <ul>
               <li>Lovable (hébergement du site et de la base de données) ;</li>
               <li>
-                Google (Google Sheets : les demandes de place aux cercles sont rangées dans un
-                tableur que seule l'équipe Pro'pulse peut ouvrir) ;
+                Google (Google Sheets et Gmail : les demandes de place, les messages des pros et les
+                inscriptions à la newsletter sont rangés dans des tableurs que seule l'équipe Pro'pulse
+                peut ouvrir ; la newsletter part du compte Gmail de Pro'pulse) ;
               </li>
               <li>
                 Cloudflare Turnstile (protection anti-robot des formulaires : adresse IP,

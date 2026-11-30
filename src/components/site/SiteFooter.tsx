@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Instagram, Mail } from "lucide-react";
+import { Bell, Instagram, Mail } from "lucide-react";
 import {
   CONTACT_EMAIL,
   INSTAGRAM_HANDLE,
@@ -18,6 +18,7 @@ const COPY = defineCopy({
     legal: "Mentions légales",
     privacy: "Politique de confidentialité",
     team: "Espace équipe",
+    newsletter: "Newsletter : être prévenu·e des cercles",
     newTab: "(nouvel onglet)",
     rights: "un projet étudiant",
   },
@@ -27,6 +28,7 @@ const COPY = defineCopy({
     legal: "Legal notice",
     privacy: "Privacy policy",
     team: "Team area",
+    newsletter: "Newsletter: hear about new circles",
     newTab: "(new tab)",
     rights: "a student project",
   },
@@ -52,6 +54,9 @@ export function SiteFooter() {
             <Instagram className="size-5" aria-hidden="true" /> {INSTAGRAM_HANDLE}
             <span className="sr-only">{t.newTab}</span>
           </a>
+          <Link to="/newsletter" className="inline-flex items-center gap-2 font-semibold text-brand-yellow hover:underline">
+            <Bell className="size-5" aria-hidden="true" /> {t.newsletter}
+          </Link>
           <a
             href={`mailto:${CONTACT_EMAIL}`}
             className="inline-flex items-center gap-2 font-semibold text-brand-yellow hover:underline"

@@ -36,6 +36,11 @@ export const circleSchema = z.object({
    * Google Sheet de l'équipe (un onglet par cercle). « message » : par message privé Instagram.
    */
   inscription: z.enum(["formulaire", "message"]).default("formulaire"),
+  /**
+   * true : cercle masqué (test ou brouillon). Absent de l'agenda, de l'accueil et de Google ;
+   * sa page reste accessible par son adresse directe, pour tester le formulaire.
+   */
+  masque: z.boolean().optional(),
   /** Version anglaise facultative (affichée quand le site est en anglais). */
   en: z
     .object({
@@ -77,6 +82,7 @@ export function parseFileCircles(input: unknown): EventRow[] {
       image_url: c.image ?? null,
       registration: c.inscription === "message" ? "message" : "sheet",
       ...(c.en ? { en: c.en } : {}),
+      ...(c.masque ? { hidden: true } : {}),
     });
   }
   return rows.sort((a, b) => a.start_at.localeCompare(b.start_at));
@@ -86,7 +92,14 @@ export const isFileCircleId = (id: string) => /^cercle-[a-z0-9-]+$/.test(id);
 
 /** Cercles du fichier à venir, dans l'ordre chronologique. */
 export function upcomingFileCircles(now: Date = new Date()): EventRow[] {
-  return parseFileCircles(raw).filter((e) => new Date(e.start_at).getTime() >= now.getTime());
+  return parseFileCircles(raw).filter((e) => !e.hidden && new Date(e.start_at).getTime() >= now.getTime());
+}
+
+/** Cercles du fichier déjà passés (non masqués), du plus récent au plus ancien : page Actualités. */
+export function pastFileCircles(now: Date = new Date()): EventRow[] {
+  return parseFileCircles(raw)
+    .filter((e) => !e.hidden && new Date(e.start_at).getTime() < now.getTime())
+    .sort((a, b) => b.start_at.localeCompare(a.start_at));
 }
 
 /** Un cercle du fichier par son identifiant de page (`cercle-…`), passé ou à venir. */

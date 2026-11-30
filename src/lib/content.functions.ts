@@ -7,7 +7,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { mergeEvents, upcomingExternalEvents } from "./external-events";
-import { findFileCircle, isFileCircleId, upcomingFileCircles } from "./circles-file";
+import { findFileCircle, isFileCircleId, sheetTabName, upcomingFileCircles } from "./circles-file";
 
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
@@ -34,6 +34,8 @@ export type EventRow = {
   description: string | null;
   type: "propulse" | "externe";
   start_at: string;
+  /** Fin d'un événement sur plusieurs jours (salons) : affiché « du … au … ». */
+  end_at?: string | null;
   location: string | null;
   sector: string | null;
   speaker_name: string | null;
@@ -53,6 +55,8 @@ export type EventRow = {
   registration?: "form" | "message" | "sheet";
   /** Version anglaise facultative des textes (fichiers de src/data). Voir src/lib/localize.ts. */
   en?: EventTranslation;
+  /** Cercle masqué (test) : page accessible par son adresse, mais absente des listes et de Google. */
+  hidden?: boolean;
 };
 export type EventTranslation = {
   [K in "title" | "description" | "location" | "sector" | "speaker_role" | "speaker_bio"]?: string | undefined;
@@ -151,4 +155,19 @@ export const getArticle = createServerFn({ method: "GET" })
       .maybeSingle();
     if (error) console.error("getArticle", error);
     return (row as Article | null) ?? null;
+  });
+
+/**
+ * Places restantes d'un cercle du fichier (demandes rangées dans le Google Sheet).
+ * Appelée par le navigateur après l'affichage de la page, pour ne pas la ralentir.
+ * null : pas de limite, ou comptage indisponible.
+ */
+export const getSeatsLeft = createServerFn({ method: "GET" })
+  .inputValidator((d) => z.object({ id: z.string().regex(/^cercle-[a-z0-9-]+$/) }).parse(d))
+  .handler(async ({ data }): Promise<number | null> => {
+    const circle = findFileCircle(data.id);
+    if (!circle?.capacity || circle.registration !== "sheet") return null;
+    const { countInSheet } = await import("./sheets.server");
+    const count = await countInSheet(sheetTabName(circle));
+    return count === null ? null : Math.max(0, circle.capacity - count);
   });

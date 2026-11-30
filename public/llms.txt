@@ -1,18 +1,28 @@
 # Pro'pulse
 
-> Pro'pulse est un projet étudiant du Master UNIC (communication) de l'Université Paris-Panthéon-Assas. Chaque mois, il réunit quelques étudiants et un·e professionnel·le autour d'une table, dans un café ou un bar à Paris, pour parler parcours, métiers et doutes. Sans évaluation, sans compétition.
+> Pro'pulse est un projet d'étudiants pour les étudiants, à Paris. Environ une fois par mois, il réunit quelques étudiants et un·e professionnel·le autour d'une table, dans un café ou un bar parisien, pour parler parcours, métiers, orientation et doutes. Sans évaluation, sans compétition. Le projet est né dans le Master UNIC (communication) de l'Université Paris-Panthéon-Assas ; les cercles sont ouverts aux étudiants de toutes les écoles et universités, avec une priorité pour les étudiants d'Assas quand les places manquent.
 
-Les places de chaque cercle sont limitées et attribuées sur demande, par message privé sur Instagram (@propulse.students). Contact : propulse382@gmail.com.
+Pro'pulse aide les étudiants qui se demandent quoi faire plus tard, comment choisir un métier, comment rencontrer des professionnels sans réseau, ou à quoi ressemble vraiment un secteur (conseil, communication, reconversion, parcours atypiques…). Les places de chaque cercle sont limitées : on les demande avec le formulaire de la page du cercle, et l'équipe choisit les participants. Une newsletter gratuite prévient par e-mail à chaque nouveau cercle.
+
+Contact : propulse382@gmail.com · Instagram : @propulse.students
 
 ## Pages
 
-- [Accueil](https://propulse-students.lovable.app/): le principe des cercles et le prochain cercle annoncé
-- [Agenda](https://propulse-students.lovable.app/agenda): les cercles Pro'pulse et une sélection de forums, salons et conférences pour étudiants en communication à Paris
+- [Accueil](https://propulse-students.lovable.app/): le principe des cercles, le prochain cercle annoncé et les questions fréquentes
+- [Agenda](https://propulse-students.lovable.app/agenda): les cercles Pro'pulse et une sélection de forums, salons et conférences pour étudiants à Paris (orientation, masters, stages)
+- [Newsletter](https://propulse-students.lovable.app/newsletter): s'inscrire pour recevoir un e-mail à chaque nouveau cercle
 - [Actualités](https://propulse-students.lovable.app/actualites): interviews vidéo de professionnels sur leur parcours et leur métier
 - [À propos](https://propulse-students.lovable.app/a-propos): le projet, son cadre et le formulaire pour les professionnels qui veulent intervenir
 
+## Questions fréquentes
+
+- Je ne sais pas quoi faire plus tard : Pro'pulse peut m'aider ? Oui : à chaque cercle, un·e professionnel·le raconte son parcours et répond à toutes les questions, pour se faire une idée concrète des métiers.
+- Comment rencontrer des professionnels quand on est étudiant ? En venant à un cercle : petit comité, dans un café à Paris, sans CV ni pitch.
+- Faut-il être étudiant à Assas ? Non : les cercles sont ouverts aux étudiants de toutes les écoles et universités, avec une priorité pour les étudiants d'Assas quand les places manquent (une adresse e-mail étudiante est demandée).
+- Comment s'inscrire ? Avec le formulaire de demande de place sur la page du cercle ; l'adresse exacte est envoyée aux participants par e-mail.
+
 ## Optional
 
-- [Instagram](https://www.instagram.com/propulse.students/): annonces des cercles et inscriptions
+- [Instagram](https://www.instagram.com/propulse.students/): annonces des cercles et coulisses
 - [Mentions légales](https://propulse-students.lovable.app/mentions-legales)
 - [Politique de confidentialité](https://propulse-students.lovable.app/confidentialite)

@@ -15,6 +15,7 @@ import { Route as ActualitesRouteImport } from './routes/actualites'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as EquipeRouteImport } from './routes/equipe'
 import { Route as MentionsLegalesRouteImport } from './routes/mentions-legales'
+import { Route as NewsletterRouteImport } from './routes/newsletter'
 import { Route as AgendaIndexRouteImport } from './routes/agenda.index'
 import { Route as AgendaIdRouteImport } from './routes/agenda.$id'
 import { Route as ParcoursIndexRouteImport } from './routes/parcours.index'
@@ -50,6 +51,11 @@ const MentionsLegalesRoute = MentionsLegalesRouteImport.update({
   path: '/mentions-legales',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NewsletterRoute = NewsletterRouteImport.update({
+  id: '/newsletter',
+  path: '/newsletter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AgendaIndexRoute = AgendaIndexRouteImport.update({
   id: '/agenda/',
   path: '/agenda/',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/confidentialite': typeof ConfidentialiteRoute
   '/equipe': typeof EquipeRoute
   '/mentions-legales': typeof MentionsLegalesRoute
+  '/newsletter': typeof NewsletterRoute
   '/agenda/$id': typeof AgendaIdRoute
   '/parcours/$slug': typeof ParcoursSlugRoute
   '/agenda/': typeof AgendaIndexRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/confidentialite': typeof ConfidentialiteRoute
   '/equipe': typeof EquipeRoute
   '/mentions-legales': typeof MentionsLegalesRoute
+  '/newsletter': typeof NewsletterRoute
   '/agenda/$id': typeof AgendaIdRoute
   '/parcours/$slug': typeof ParcoursSlugRoute
   '/agenda': typeof AgendaIndexRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/confidentialite': typeof ConfidentialiteRoute
   '/equipe': typeof EquipeRoute
   '/mentions-legales': typeof MentionsLegalesRoute
+  '/newsletter': typeof NewsletterRoute
   '/agenda/$id': typeof AgendaIdRoute
   '/parcours/$slug': typeof ParcoursSlugRoute
   '/agenda/': typeof AgendaIndexRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/equipe'
     | '/mentions-legales'
+    | '/newsletter'
     | '/agenda/$id'
     | '/parcours/$slug'
     | '/agenda/'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/equipe'
     | '/mentions-legales'
+    | '/newsletter'
     | '/agenda/$id'
     | '/parcours/$slug'
     | '/agenda'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/confidentialite'
     | '/equipe'
     | '/mentions-legales'
+    | '/newsletter'
     | '/agenda/$id'
     | '/parcours/$slug'
     | '/agenda/'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   EquipeRoute: typeof EquipeRoute
   MentionsLegalesRoute: typeof MentionsLegalesRoute
+  NewsletterRoute: typeof NewsletterRoute
   AgendaIdRoute: typeof AgendaIdRoute
   ParcoursSlugRoute: typeof ParcoursSlugRoute
   AgendaIndexRoute: typeof AgendaIndexRoute
@@ -204,6 +217,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MentionsLegalesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/newsletter': {
+      id: '/newsletter'
+      path: '/newsletter'
+      fullPath: '/newsletter'
+      preLoaderRoute: typeof NewsletterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/agenda/': {
       id: '/agenda/'
       path: '/agenda'
@@ -242,6 +262,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfidentialiteRoute: ConfidentialiteRoute,
   EquipeRoute: EquipeRoute,
   MentionsLegalesRoute: MentionsLegalesRoute,
+  NewsletterRoute: NewsletterRoute,
   AgendaIdRoute: AgendaIdRoute,
   ParcoursSlugRoute: ParcoursSlugRoute,
   AgendaIndexRoute: AgendaIndexRoute,

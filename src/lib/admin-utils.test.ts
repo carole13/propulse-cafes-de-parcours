@@ -1,4 +1,4 @@
-import { parisIso, sitemapAdd, sitemapRemove, slugify, uniqueId } from "./admin-utils";
+import { mergeEdit, parisIso, sitemapAdd, sitemapRemove, slugify, uniqueId } from "./admin-utils";
 
 describe("espace équipe : utilitaires", () => {
   it("fabrique un identifiant propre", () => {
@@ -19,5 +19,17 @@ describe("espace équipe : utilitaires", () => {
     expect(added).toContain("<loc>https://propulse-students.lovable.app/agenda/cercle-x</loc>");
     expect(sitemapAdd(added, "/agenda/cercle-x")).toBe(added);
     expect(sitemapRemove(added, "/agenda/cercle-x")).toBe(xml);
+  });
+
+  it("une modification garde l'adresse, le masquage et la photo", () => {
+    const old = { id: "test", title: "A", masque: true, speaker: { name: "X", photo: "/intervenants/x.jpg" } };
+    const next = { id: "autre-id", title: "B", capacity: 5, speaker: { name: "X" } };
+    expect(mergeEdit(old, next, "test")).toEqual({
+      id: "test",
+      title: "B",
+      masque: true,
+      capacity: 5,
+      speaker: { name: "X", photo: "/intervenants/x.jpg" },
+    });
   });
 });

@@ -73,6 +73,9 @@ Pour revenir à l'ancienne méthode (message privé Instagram, sans formulaire),
 - **Référencement** : ajouter cette adresse dans `public/sitemap.xml` (une ligne `<url><loc>https://propulse-students.lovable.app/agenda/cercle-<id></loc></url>`). Un test échoue si on l'oublie.
 - Photo de l'intervenant·e : la déposer dans `public/intervenants/` (carrée, environ 480 px), **avec son accord**.
 - `capacity` (facultatif) : nombre de places, affiché à titre indicatif.
+- `"masque": true` (facultatif) : cercle de test ou brouillon. Il n'apparaît ni dans l'agenda, ni sur
+  l'accueil, ni dans Google, mais sa page reste ouverte à son adresse directe. Le cercle
+  `test-formulaire` sert à tester le formulaire : https://propulse-students.lovable.app/agenda/cercle-test-formulaire
 - Un cercle passé disparaît de l'agenda tout seul.
 
 # L'équipe (page « À propos »)

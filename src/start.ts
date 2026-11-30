@@ -1,7 +1,6 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
-import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -25,7 +24,11 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+// Le site n'a pas de connexion d'utilisateur Supabase (l'espace équipe a son propre cookie).
+// L'attacheur d'authentification Supabase (src/integrations/supabase/auth-attacher.ts) a donc été
+// retiré : il envoyait toute la bibliothèque Supabase au navigateur (environ 50 Ko compressés) et
+// ajoutait une attente avant chaque appel au serveur. À remettre seulement si l'on ajoute un jour
+// des comptes utilisateurs : functionMiddleware: [attachSupabaseAuth].
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

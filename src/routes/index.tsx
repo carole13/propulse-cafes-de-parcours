@@ -11,7 +11,8 @@ import { NextCircle } from "@/components/site/NextCircle";
 import { ArticleCard } from "@/components/site/ArticleCard";
 import { InstagramFeed } from "@/components/site/InstagramFeed";
 import { TopicRotator } from "@/components/site/TopicRotator";
-import { canonical } from "@/lib/seo";
+import { canonical, jsonLd } from "@/lib/seo";
+import { Faq, faqJsonLd } from "@/components/site/Faq";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/")({
         canonical("/").meta,
       ],
       links: [canonical("/").link],
+      scripts: [jsonLd(faqJsonLd(lang))],
     };
   },
   loader: ({ context }) =>
@@ -305,6 +307,9 @@ function Home() {
 
       {/* Instagram : masqué tant que le flux ne renvoie rien */}
       <InstagramFeed />
+
+      {/* Questions fréquentes (référencement Google et IA) */}
+      <Faq />
 
       {/* Appel aux pros */}
       <section className="container-page py-16 md:py-24">

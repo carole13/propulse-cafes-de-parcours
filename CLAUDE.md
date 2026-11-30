@@ -31,6 +31,10 @@ sans compétition.
   ```
 - **Aperçu local** : `bun run dev`. Ajoute `--host 127.0.0.1` si le port IPv6 pose problème.
 - **Messages de commit** : en français et explicites (ce qui change pour le site, pas seulement le code).
+- **Vitesse (30/11)** : `src/start.ts` n'enregistre plus `attachSupabaseAuth` (pas de comptes
+  utilisateurs ; retirait ~50 Ko de JavaScript). Si Lovable le remet, le retirer à nouveau. Logos réduits
+  dans `public/logo-*.png`, police Noto Serif limitée à la variante utilisée, données gardées 1 min
+  côté navigateur (`src/router.tsx`).
 - **Fichiers à ne jamais modifier à la main** :
   - `src/integrations/supabase/*` (généré par Lovable) ;
   - `src/routeTree.gen.ts` (généré) ;
@@ -57,13 +61,14 @@ sans compétition.
 | `src/routes/parcours.*` | Interviews et articles (masqués du menu tant qu'il n'y en a aucun) |
 | `src/routes/a-propos.tsx` | À propos, équipe, formulaire pour les pros |
 | `src/routes/equipe.tsx` + `src/lib/admin*.ts`, `github.server.ts` | Espace équipe privé (mot de passe) : ajoute/retire cercles, vidéos, événements par commit GitHub. Voir `outils/espace-equipe.md` |
+| `src/routes/newsletter.tsx` + `src/lib/newsletter.server.ts` + `outils/google-sheets/newsletter.gs` | Newsletter : inscription (prénom obligatoire), annonce d'un cercle (bouton « Annoncer »), mailings personnalisés de l'espace équipe (`src/lib/mailing.ts`, `src/components/site/TeamMailings.tsx`, modèles dans l'onglet « Modèles »), désinscription en un clic |
 | `src/routes/mentions-legales.tsx`, `confidentialite.tsx` | Pages légales (en FR et en EN) |
 | `src/components/site/` | En-tête (bouton FR/EN), pied de page, cartes, calendrier, formulaires, etc. |
 | `src/lib/brand.ts` | Constantes : nom, e-mail, Instagram, URL du site, clé publique Turnstile, URL du flux Behold |
 | `src/lib/i18n.ts` | Système de langue FR / EN |
 | `src/lib/content.functions.ts` | Lecture des événements et articles (base + fichiers de `src/data`) |
 | `src/lib/forms.functions.ts`, `validation.ts` | Inscriptions et contact (validation, Turnstile, codes d'erreur) |
-| `src/lib/sheets.server.ts` + `outils/google-sheets/` | Demandes de place aux cercles envoyées dans le Google Sheet de l'équipe (Apps Script) |
+| `src/lib/sheets.server.ts` + `outils/google-sheets/` | Demandes de place aux cercles et messages des pros envoyés dans le Google Sheet de l'équipe (Apps Script) |
 | `src/lib/notify.server.ts` | E-mail à l'équipe à chaque message ou inscription (Resend) |
 | `src/lib/instagram*.ts` | Fil Instagram (flux Behold, cache de 6 h côté serveur) |
 | `src/styles.css` | Couleurs, polices, rayons, animations |
@@ -137,7 +142,8 @@ La documentation détaillée est dans `src/data/README.md`.
   - `RESEND_API_KEY` ;
   - `CONTACT_NOTIFY_EMAIL` ;
   - `GOOGLE_SHEET_WEBHOOK_URL` et `GOOGLE_SHEET_SECRET` (formulaire des cercles → Google Sheet) ;
-  - `ADMIN_PASSWORD`, `GITHUB_TOKEN` et `GOOGLE_SHEET_URL` (facultatif) pour l'espace équipe.
+  - `ADMIN_PASSWORD`, `GITHUB_TOKEN` et `GOOGLE_SHEET_URL` (facultatif) pour l'espace équipe ;
+  - `NEWSLETTER_WEBHOOK_URL` et `NEWSLETTER_SECRET` pour la newsletter (tableur du compte Pro'pulse).
 - **Les clés publiques peuvent être dans le code** : clé publique Turnstile, URL du flux Behold, URL et clé `publishable` Supabase dans `.env`.
 - **Services** (tous en plan gratuit) :
   - **Cloudflare Turnstile** : anti-robot des formulaires, pour le hostname `propulse-students.lovable.app` ;
@@ -154,6 +160,13 @@ La documentation détaillée est dans `src/data/README.md`.
   `Sitemap:` dans `robots.txt`, `public/llms.txt`, adresse canonique sur chaque page et données structurées
   (Organization sur tout le site, Event sur la page d'un cercle) via `src/lib/seo.ts`.
   - Limite : la version anglaise dépend d'un cookie, à la même adresse. Google n'indexe donc que le français.
+- **Décision (30/11) : hébergement futur = option « D »** : quitter Lovable pour un hébergeur gratuit
+  (Cloudflare) avec un nom de domaine à environ 10 € par an, quand le budget du domaine est trouvé.
+  - Préparation : le site ne dépend presque plus de la base Lovable (cercles, vidéos, événements en fichiers ;
+    inscriptions et messages des pros dans le Google Sheet).
+  - Le jour du déménagement : changer `SITE_URL` (brand.ts), `sitemap.xml`, `robots.txt`, `llms.txt`,
+    `SITEMAP_BASE` (admin-utils.ts), ajouter une redirection 301 de l'ancienne adresse `.lovable.app`,
+    et déclarer le changement d'adresse dans Google Search Console.
 - **Pistes évoquées, non faites** :
   - code de confirmation par e-mail à l'inscription ;
   - bouton « Ajouter à mon agenda » (.ics) ;
@@ -161,6 +174,7 @@ La documentation détaillée est dans `src/data/README.md`.
   - interviews en fichiers Markdown sur GitHub ;
   - vrai nom de domaine. Ce n'est possible qu'avec un plan Lovable payant, ou une migration vers Vercel/Netlify avec sa propre base Supabase.
 - **Décisions de l'équipe à respecter** :
+  - cercles ouverts aux étudiants de toutes les écoles, **priorité aux étudiants d'Assas** (décision du 30/11) ;
   - aucune promesse aux pros sur la validation des contenus ;
   - direction de la publication = « L'équipe Pro'pulse » ;
   - données conservées 12 mois.

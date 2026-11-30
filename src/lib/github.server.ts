@@ -9,11 +9,14 @@ import { GITHUB_REPO } from "./brand";
 
 const API = `https://api.github.com/repos/${GITHUB_REPO}/contents/`;
 
-export const githubConfigured = () => Boolean(process.env["GITHUB_TOKEN"]);
+// Espaces ou retours à la ligne copiés avec le jeton : ignorés (sinon GitHub répond 401).
+const token = () => process.env["GITHUB_TOKEN"]?.trim() ?? "";
+
+export const githubConfigured = () => Boolean(token());
 
 function headers() {
   return {
-    Authorization: `Bearer ${process.env["GITHUB_TOKEN"] ?? ""}`,
+    Authorization: `Bearer ${token()}`,
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
     "User-Agent": "propulse-site",

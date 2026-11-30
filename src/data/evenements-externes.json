@@ -1,5 +1,110 @@
 [
   {
+    "id": "salon-letudiant-journalisme-communication-marketing-paris-2026",
+    "title": "Salon de l'Étudiant journalisme, marketing et communication",
+    "description": "Salon des formations en journalisme, communication et marketing : stands d'écoles et d'universités, conférences gratuites, échanges avec des professionnels et des anciens élèves.",
+    "start_at": "2026-11-07T10:00:00+01:00",
+    "location": "NEWCAP Event Center, 3 quai de Grenelle, 75015 Paris",
+    "sector": "Communication",
+    "external_url": "https://salon-journalisme-communication-marketing-paris.salon.letudiant.fr/",
+    "price": "Gratuit, invitation nominative obligatoire",
+    "why": "Pour comparer les masters et écoles de communication et de journalisme en une journée, et écouter des pros et des anciens élèves raconter leurs parcours (10h-18h).",
+    "source": "https://salon-journalisme-communication-marketing-paris.salon.letudiant.fr/",
+    "en": {
+      "title": "L'Étudiant fair: journalism, marketing and communication",
+      "description": "Fair for journalism, communication and marketing programmes: school and university stands, free talks, and chats with professionals and alumni.",
+      "sector": "Communication"
+    }
+  },
+  {
+    "id": "npdj-sciences-po-2026",
+    "title": "Les Nouvelles Pratiques du Journalisme (#NPDJ) 2026",
+    "description": "18e édition organisée par l'École de journalisme de Sciences Po, sur le thème « Ingérences et intégrité informationnelle » : deux tables rondes puis un cocktail.",
+    "start_at": "2026-11-18T18:00:00+01:00",
+    "location": "Amphithéâtre Jean Moulin, Sciences Po, 13 rue de l'Université, 75007 Paris",
+    "sector": "Journalisme / Médias",
+    "external_url": "https://www.sciencespo.fr/en/events/npdj-les-nouvelles-pratiques-du-journalisme-2026/",
+    "price": "Gratuit, inscription préalable obligatoire (Eventbrite)",
+    "why": "Une soirée pour entendre des journalistes et experts parler désinformation et vérification de l'information, et réseauter au cocktail (18h-21h30).",
+    "source": "https://www.sciencespo.fr/en/events/npdj-les-nouvelles-pratiques-du-journalisme-2026/",
+    "en": {
+      "title": "New Journalism Practices (#NPDJ) 2026",
+      "description": "18th edition organised by the Sciences Po School of Journalism, on \"Interference and information integrity\": two panel discussions followed by drinks.",
+      "sector": "Journalism / Media"
+    }
+  },
+  {
+    "id": "carrefour-rp-pub-2026",
+    "title": "Carrefour des RP et de la Pub",
+    "description": "Deux sessions pour découvrir les métiers de la communication : les RP (influence et réputation) de 17h15 à 18h30, puis la pub (création, médias) de 18h15 à 19h45. Études de cas, témoignages de jeunes pros et cocktail de networking après chaque session. 20e édition.",
+    "start_at": "2026-11-24T17:15:00+01:00",
+    "location": "Auditorium WPP, 145-149 rue Anatole-France, 92300 Levallois-Perret",
+    "sector": "RP / Publicité",
+    "external_url": "https://www.udecam.fr/evenements/le-carrefour-des-rp-et-de-la-pub-revient-le-24-novembre-2026/",
+    "price": "Prix non indiqué (événement étudiant), inscription par formulaire : https://forms.gle/fgeZFe4CPMNZdWGAA",
+    "why": "Fait pour les étudiants (universités, IEP, écoles de com et de journalisme) : on y rencontre des agences et on comprend les métiers. Même soir que le cercle Pro'pulse du 24/11 à 18h30.",
+    "source": "https://www.udecam.fr/evenements/le-carrefour-des-rp-et-de-la-pub-revient-le-24-novembre-2026/ ; https://www.cbnews.fr/conseil/carrefour-rp-pub-donne-rendez-vous-aux-etudiants-24-novembre",
+    "en": {
+      "title": "Carrefour des RP et de la Pub (PR & advertising careers)",
+      "description": "Two sessions to discover communication careers: PR (influence and reputation) from 5:15 to 6:30 pm, then advertising (creative, media) from 6:15 to 7:45 pm. Case studies, testimonies from young professionals and networking drinks after each session. 20th edition.",
+      "sector": "PR / Advertising"
+    }
+  },
+  {
+    "id": "semaine-communication-debats-france-televisions-2026",
+    "title": "Semaine de la Communication : journée de débats à France Télévisions",
+    "description": "Une journée de débats sur l'IA dans la communication, la souveraineté, le retour de l'intérêt général et l'avenir des marques, avec notamment Philippe Aghion et Delphine Ernotte Cunci. L'exposition « Quand les idées prennent vie » est ouverte au public ce jour-là.",
+    "start_at": "2026-11-25T09:00:00+01:00",
+    "location": "Grand auditorium de France Télévisions, Paris 15e",
+    "sector": "Communication",
+    "external_url": "https://filiere-communication.org/semaine-communication-2026/",
+    "price": "Non indiqué, inscription sur conferences.filiere-communication.org (places limitées)",
+    "why": "Pour entendre les grandes questions du secteur en une journée, avec des intervenants de haut niveau. Horaires non publiés : 09:00 est une valeur par défaut.",
+    "source": "https://filiere-communication.org/semaine-communication-2026/ ; https://jai-un-pote-dans-la.com/semaine-de-la-communication-cinq-jours-pour-debattre-du-role-de-la-filiere-dans-la-societe/",
+    "en": {
+      "title": "Communication Week: day of debates at France Télévisions",
+      "description": "A day of debates on AI in communication, sovereignty, the return of the public interest and the future of brands, with speakers including Philippe Aghion and Delphine Ernotte Cunci. The exhibition \"Quand les idées prennent vie\" is open to the public that day.",
+      "location": "France Télévisions main auditorium, Paris 15th",
+      "sector": "Communication"
+    }
+  },
+  {
+    "id": "nympheas-communication-climat-2026",
+    "title": "Débat « Communication et climat » et Prix Nymphéas",
+    "description": "La communication peut-elle aider à lutter contre le réchauffement climatique ? Débat avec notamment Jean-Marc Jancovici et Jean Jouzel, suivi de la remise des Prix Nymphéas de la communication à impact positif.",
+    "start_at": "2026-11-26T18:00:00+01:00",
+    "location": "Ministère de l'Économie, Bercy, Paris 12e",
+    "sector": "Communication responsable",
+    "external_url": "https://filiere-communication.org/semaine-communication-2026/",
+    "price": "Non indiqué, inscription sur conferences.filiere-communication.org",
+    "why": "Pour les étudiants intéressés par la com responsable et les enjeux climat. Heure non publiée (« en soirée ») : 18:00 est une valeur par défaut.",
+    "source": "https://filiere-communication.org/semaine-communication-2026/ ; https://jai-un-pote-dans-la.com/semaine-de-la-communication-cinq-jours-pour-debattre-du-role-de-la-filiere-dans-la-societe/",
+    "en": {
+      "title": "\"Communication and climate\" debate and Nymphéas Awards",
+      "description": "Can communication help fight global warming? A debate featuring Jean-Marc Jancovici and Jean Jouzel, followed by the Nymphéas awards for positive-impact communication.",
+      "location": "French Ministry of the Economy, Bercy, Paris 12th",
+      "sector": "Responsible communication"
+    }
+  },
+  {
+    "id": "adopt-ai-grand-palais-2026",
+    "title": "Adopt AI 2026 : le sommet de l'IA en entreprise",
+    "description": "Deuxième édition du sommet organisé par Artefact au Grand Palais : plus de 350 conférences et 250 exposants pour voir comment les entreprises utilisent vraiment l'IA. Payant (pass 1 jour dès 349 €, pas de tarif étudiant affiché) ; on peut aussi candidater comme bénévole.",
+    "start_at": "2026-12-03T08:00:00+01:00",
+    "end_at": "2026-12-04T18:00:00+01:00",
+    "location": "Grand Palais, 7 avenue Winston-Churchill, 75008 Paris",
+    "sector": "IA / Tech",
+    "external_url": "https://adoptai.artefact.com/",
+    "price": "Payant : pass 1 jour 349 € (vendredi) ou 399 € (jeudi), 599 € les 2 jours ; pas de tarif étudiant trouvé. Candidature bénévole possible.",
+    "why": "Proposé par une amie de l'équipe (repéré sur le Blog du Modérateur). Le grand rendez-vous IA de décembre à Paris ; le bénévolat permet d'y aller sans payer (8h-18h).",
+    "source": "https://adoptai.artefact.com/content/inscription ; https://www.grandpalais.fr/en/program/adopt-ai-2026 ; https://www.blogdumoderateur.com/evenements-digital-decembre-2026/",
+    "en": {
+      "title": "Adopt AI 2026: the enterprise AI summit",
+      "description": "Second edition of the summit organised by Artefact at the Grand Palais: over 350 talks and 250 exhibitors showing how companies really use AI. Paid (1-day pass from €349, no student rate listed); you can also apply as a volunteer.",
+      "sector": "AI / Tech"
+    }
+  },
+  {
     "id": "entretiens-communication-publique-2026",
     "title": "Les Entretiens 2026 de Communication publique",
     "description": "« Dire, convaincre, rendre compte : la communication publique à l'épreuve du politique ». Matinée de débats au format agora, organisée par l'association Communication publique.",
@@ -21,6 +126,7 @@
     "title": "Salon de l'orientation, des formations et des métiers (Salon européen de l'Éducation)",
     "description": "Trois jours pour découvrir des formations et des métiers : stands d'écoles et d'universités, conseils d'orientation et conférences gratuites animées par L'Étudiant.",
     "start_at": "2026-12-04T09:30:00+01:00",
+    "end_at": "2026-12-06T17:00:00+01:00",
     "location": "Porte de Versailles, pavillon 7.2, place de la Porte de Versailles, 75015 Paris",
     "sector": "Orientation",
     "external_url": "https://salon-education.salon.letudiant.fr/",
@@ -52,6 +158,24 @@
     }
   },
   {
+    "id": "webinar-visibrain-communication-rse-linkedin-2026",
+    "title": "Webinar : une communication RSE visible et crédible sur LinkedIn",
+    "description": "Visibrain présente son étude de douze mois de conversations RSE sur LinkedIn : les grandes tendances, les entreprises et secteurs qui se démarquent, et les bonnes pratiques. 30 minutes, en ligne et gratuit.",
+    "start_at": "2026-12-10T11:00:00+01:00",
+    "location": "En ligne",
+    "sector": "Communication / RSE",
+    "external_url": "https://www.blogdumoderateur.com/agenda/webinar-comment-construire-communication-rse-visible-credible-linkedin/",
+    "price": "Gratuit",
+    "why": "Proposé par une amie de l'équipe (Blog du Modérateur, J'ai un pote dans la com). Court et concret pour les étudiants en com qui s'intéressent à la RSE (11h-11h30).",
+    "source": "https://www.blogdumoderateur.com/agenda/webinar-comment-construire-communication-rse-visible-credible-linkedin/ ; https://jai-un-pote-dans-la.com/evenements-marketing-communication-decembre-2026/",
+    "en": {
+      "title": "Webinar: visible and credible CSR communication on LinkedIn",
+      "description": "Visibrain presents its study of twelve months of CSR conversations on LinkedIn: key trends, standout companies and sectors, and best practices. 30 minutes, online and free.",
+      "location": "Online",
+      "sector": "Communication / CSR"
+    }
+  },
+  {
     "id": "mediadays-paris-2026",
     "title": "MediaDays Paris 2026",
     "description": "Journée de conférences sur les médias, la publicité et le marketing digital, sur le thème « Reconnect ».",
@@ -66,6 +190,24 @@
       "title": "MediaDays Paris 2026",
       "description": "A day of talks on media, advertising and digital marketing, on the theme “Reconnect”.",
       "sector": "Media / Advertising"
+    }
+  },
+  {
+    "id": "carrefour-ia-pour-tous-comundi-2026",
+    "title": "Carrefour de l'IA pour tous (4e édition)",
+    "description": "Une journée de formation en ligne, sans prérequis technique : 4 conférences et 12 ateliers pratiques au choix (prompting, agents IA sans code, référencement dans les IA, IA responsable). Payant (470 € HT), plutôt destiné aux professionnels.",
+    "start_at": "2026-12-17T09:00:00+01:00",
+    "location": "En ligne",
+    "sector": "IA",
+    "external_url": "https://carrefour-ia.com/",
+    "price": "470 € HT (564 € TTC) par participant",
+    "why": "Proposé par une amie de l'équipe (Blog du Modérateur). Pour se former à l'IA appliquée à la com et au marketing (9h-17h45).",
+    "source": "https://carrefour-ia.com/ ; https://www.comundi.fr/formations/carrefour-de-l-intelligence-artificielle-pour-tous.html ; https://www.blogdumoderateur.com/evenements-digital-decembre-2026/",
+    "en": {
+      "title": "AI crossroads for everyone (4th edition)",
+      "description": "A one-day online training with no technical prerequisites: 4 talks and 12 hands-on workshops to choose from (prompting, no-code AI agents, visibility in AI search, responsible AI). Paid (€470 excl. VAT), mainly aimed at professionals.",
+      "location": "Online",
+      "sector": "AI"
     }
   },
   {
@@ -108,6 +250,7 @@
     "title": "Job Fair d'Assas",
     "description": "Le forum de recrutement de l'Université Paris-Panthéon-Assas : cabinets, entreprises et secteur public proposent stages, alternances, emplois et VIE.",
     "start_at": "2027-01-26T09:00:00+01:00",
+    "end_at": "2027-01-28T18:00:00+01:00",
     "location": "Centre Assas, Université Paris-Panthéon-Assas",
     "sector": "Stages / Emploi",
     "external_url": "https://www.assas-universite.fr/fr/etudiants-jeunes-diplomes-participez-job-fair-dassas",

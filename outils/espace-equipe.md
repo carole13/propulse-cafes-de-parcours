@@ -3,9 +3,14 @@
 Page privée, accessible par le lien discret « Espace équipe » en bas du site. Elle permet, sans toucher
 au code :
 
-- d'**ajouter ou retirer un cercle** (avec photo de l'intervenant·e et version anglaise) ;
-- d'**ajouter ou retirer une vidéo** de la page Actualités ;
-- d'**ajouter ou retirer un événement** de la veille « À ne pas rater » ;
+- d'**ajouter, modifier ou retirer un cercle** (avec photo de l'intervenant·e, nombre de places et version anglaise) ;
+- d'**ajouter, modifier ou retirer une vidéo** de la page Actualités ;
+- d'**ajouter, modifier ou retirer un événement** de la veille « À ne pas rater » ;
+- d'**envoyer des mailings personnalisés** (prénom) : annonce d'un cercle, remerciement, ou modèles créés par
+  l'équipe, aux abonnés de la newsletter ou à une liste d'adresses (mode d'emploi : `google-sheets/README.md`) ;
+
+Le bouton **Modifier** ouvre le formulaire déjà rempli. L'adresse de la page ne change pas, et les
+réglages absents du formulaire (cercle masqué, photo déjà en ligne) sont conservés.
 - d'ouvrir les liens utiles (Lovable, Google Sheet des inscriptions, Search Console).
 
 La page est exclue de Google (`noindex` et `robots.txt`).

@@ -60,11 +60,14 @@ const MSG = {
     phone: "Ton numéro de téléphone est requis.",
     phoneInvalid: "Ce numéro n'est pas valide (ex. 06 12 34 56 78 ou +33 6 12 34 56 78).",
     emailInvalid: "Cette adresse email n'est pas valide.",
+    emailAccent:
+      "Une adresse e-mail ne contient pas d'accent ni d'espace : vérifie la partie après le @ (ex. assas-universite.org, sans « é »).",
     academic: ACADEMIC_EMAIL_MESSAGE,
     motivation: "Dis-nous en quelques mots pourquoi ce cercle t'intéresse.",
     max: (n: number) => `${n} caractères maximum.`,
     consent: "Ton accord est nécessaire pour t'inscrire.",
-    captcha: "Merci de valider la vérification anti-robot.",
+    newsletterConsent: "Coche la case pour recevoir la newsletter.",
+    captcha: "La vérification anti-robot n'est pas encore terminée : attends quelques secondes, puis renvoie.",
     name: "Votre nom est requis.",
     proEmail: "Votre email est requis.",
     companyRole: "Votre entreprise / poste est requis.",
@@ -77,11 +80,14 @@ const MSG = {
     phone: "Please enter your phone number.",
     phoneInvalid: "This number is not valid (e.g. 06 12 34 56 78 or +33 6 12 34 56 78).",
     emailInvalid: "This email address is not valid.",
+    emailAccent:
+      "Email addresses contain no accents or spaces: check the part after the @ (e.g. assas-universite.org, without « é »).",
     academic: ACADEMIC_EMAIL_MESSAGE_EN,
     motivation: "Tell us in a few words why this circle interests you.",
     max: (n: number) => `${n} characters maximum.`,
     consent: "We need your consent to register you.",
-    captcha: "Please complete the anti-bot check.",
+    newsletterConsent: "Tick the box to receive the newsletter.",
+    captcha: "The anti-bot check isn't finished yet: wait a few seconds, then send again.",
     name: "Please enter your name.",
     proEmail: "Please enter your email.",
     companyRole: "Please enter your company / position.",
@@ -103,6 +109,8 @@ export function makeRegistrationSchema(lang: Lang = "fr") {
       .toLowerCase()
       .min(1, m.email)
       .max(255)
+      // Accent ou espace (ex. « université ») : message clair avant le message général.
+      .regex(/^[\x21-\x7E]*$/, m.emailAccent)
       .email(m.emailInvalid)
       .refine((v) => !isPersonalEmail(v), m.academic),
     // Numéro français (06…, 07…, 01…) ou international (+…) ; espaces, points et tirets acceptés.
@@ -134,3 +142,23 @@ export function makeContactSchema(lang: Lang = "fr") {
 }
 export const contactSchema = makeContactSchema("fr");
 export type ContactInput = z.infer<typeof contactSchema>;
+
+/** Inscription à la newsletter : toute adresse valide (pas seulement universitaire). */
+export function makeNewsletterSchema(lang: Lang = "fr") {
+  const m = MSG[lang];
+  return z.object({
+    firstName: z.string().trim().min(1, m.firstName).max(80, m.max(80)),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .min(1, m.email)
+      .max(255)
+      .regex(/^[\x21-\x7E]*$/, m.emailAccent)
+      .email(m.emailInvalid),
+    lang: z.enum(["fr", "en"]).default("fr"),
+    consent: z.literal(true, { errorMap: () => ({ message: m.newsletterConsent }) }),
+    turnstileToken: z.string().min(1, m.captcha),
+  });
+}
+export const newsletterSchema = makeNewsletterSchema("fr");
