@@ -62,4 +62,11 @@ describe("registration rules", () => {
       expect(registrationSchema.safeParse({ ...base, phone }).success).toBe(false);
     }
   });
+
+  it("explains that an email address has no accents", () => {
+    const r = registrationSchema.safeParse({ ...base, email: "carole.guinard@assas-université.org" });
+    expect(r.success).toBe(false);
+    if (!r.success) expect(r.error.issues[0]?.message).toContain("accent");
+    expect(registrationSchema.safeParse({ ...base, email: "carole.guinard@assas-universite.org" }).success).toBe(true);
+  });
 });

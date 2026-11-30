@@ -60,6 +60,8 @@ const MSG = {
     phone: "Ton numéro de téléphone est requis.",
     phoneInvalid: "Ce numéro n'est pas valide (ex. 06 12 34 56 78 ou +33 6 12 34 56 78).",
     emailInvalid: "Cette adresse email n'est pas valide.",
+    emailAccent:
+      "Une adresse e-mail ne contient pas d'accent ni d'espace : vérifie la partie après le @ (ex. assas-universite.org, sans « é »).",
     academic: ACADEMIC_EMAIL_MESSAGE,
     motivation: "Dis-nous en quelques mots pourquoi ce cercle t'intéresse.",
     max: (n: number) => `${n} caractères maximum.`,
@@ -77,6 +79,8 @@ const MSG = {
     phone: "Please enter your phone number.",
     phoneInvalid: "This number is not valid (e.g. 06 12 34 56 78 or +33 6 12 34 56 78).",
     emailInvalid: "This email address is not valid.",
+    emailAccent:
+      "Email addresses contain no accents or spaces: check the part after the @ (e.g. assas-universite.org, without « é »).",
     academic: ACADEMIC_EMAIL_MESSAGE_EN,
     motivation: "Tell us in a few words why this circle interests you.",
     max: (n: number) => `${n} characters maximum.`,
@@ -103,6 +107,8 @@ export function makeRegistrationSchema(lang: Lang = "fr") {
       .toLowerCase()
       .min(1, m.email)
       .max(255)
+      // Accent ou espace (ex. « université ») : message clair avant le message général.
+      .regex(/^[\x21-\x7E]*$/, m.emailAccent)
       .email(m.emailInvalid)
       .refine((v) => !isPersonalEmail(v), m.academic),
     // Numéro français (06…, 07…, 01…) ou international (+…) ; espaces, points et tirets acceptés.
