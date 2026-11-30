@@ -147,7 +147,7 @@ export type ContactInput = z.infer<typeof contactSchema>;
 export function makeNewsletterSchema(lang: Lang = "fr") {
   const m = MSG[lang];
   return z.object({
-    firstName: z.string().trim().max(80).optional().default(""),
+    firstName: z.string().trim().min(1, m.firstName).max(80, m.max(80)),
     email: z
       .string()
       .trim()

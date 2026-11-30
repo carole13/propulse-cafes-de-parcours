@@ -1,6 +1,7 @@
 /**
  * Espace équipe (/equipe) : accès privé par mot de passe (secret Lovable ADMIN_PASSWORD).
- * Ajouter ou retirer un cercle, une vidéo ou un événement de la veille, et retrouver les liens utiles.
+ * Ajouter ou retirer un cercle, une vidéo ou un événement de la veille, envoyer des mailings
+ * personnalisés et retrouver les liens utiles.
  * Page exclue de Google (noindex + robots.txt). Mode d'emploi : outils/espace-equipe.md.
  */
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -23,6 +24,7 @@ import { formatShortDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { TextAreaField, TextField } from "@/components/site/FormField";
 import { Turnstile } from "@/components/site/Turnstile";
+import { TeamMailings } from "@/components/site/TeamMailings";
 
 export const Route = createFileRoute("/equipe")({
   head: ({ match }) => ({
@@ -337,6 +339,7 @@ function Dashboard({ state, t }: { state: LoggedState; t: Copy }) {
         onDone={done}
         renderForm={(p) => <CircleForm t={t} onDone={done} disabled={!state.github} {...p} />}
       />
+      <TeamMailings circles={state.cercles} onDone={done} />
       <Section
         title={t.videos}
         kind="actualites"

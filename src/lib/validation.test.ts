@@ -70,12 +70,13 @@ describe("registration rules", () => {
     expect(registrationSchema.safeParse({ ...base, email: "carole.guinard@assas-universite.org" }).success).toBe(true);
   });
 
-  it("newsletter: any valid address, consent required", () => {
-    const ok = { email: "Lea@Gmail.com", consent: true as const, turnstileToken: "tok" };
+  it("newsletter: any valid address, first name and consent required", () => {
+    const ok = { firstName: "Léa", email: "Lea@Gmail.com", consent: true as const, turnstileToken: "tok" };
     const r = newsletterSchema.safeParse(ok);
     expect(r.success).toBe(true);
     if (r.success) expect(r.data.email).toBe("lea@gmail.com");
     expect(newsletterSchema.safeParse({ ...ok, consent: false }).success).toBe(false);
     expect(newsletterSchema.safeParse({ ...ok, email: "pas-un-mail" }).success).toBe(false);
+    expect(newsletterSchema.safeParse({ ...ok, firstName: "  " }).success).toBe(false);
   });
 });

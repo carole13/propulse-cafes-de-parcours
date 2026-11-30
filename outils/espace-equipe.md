@@ -6,6 +6,8 @@ au code :
 - d'**ajouter, modifier ou retirer un cercle** (avec photo de l'intervenant·e, nombre de places et version anglaise) ;
 - d'**ajouter, modifier ou retirer une vidéo** de la page Actualités ;
 - d'**ajouter, modifier ou retirer un événement** de la veille « À ne pas rater » ;
+- d'**envoyer des mailings personnalisés** (prénom) : annonce d'un cercle, remerciement, ou modèles créés par
+  l'équipe, aux abonnés de la newsletter ou à une liste d'adresses (mode d'emploi : `google-sheets/README.md`) ;
 
 Le bouton **Modifier** ouvre le formulaire déjà rempli. L'adresse de la page ne change pas, et les
 réglages absents du formulaire (cercle masqué, photo déjà en ligne) sont conservés.

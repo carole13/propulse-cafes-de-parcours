@@ -454,3 +454,102 @@ export const adminAnnounce = createServerFn({ method: "POST" })
     }
     return { ok: false, error: "L'envoi de la newsletter a échoué. Vérifie le script du tableur newsletter (voir les logs)." };
   });
+
+/* ---------------------------------------------------------------- Mailings */
+
+const NL_MISSING = "Newsletter pas encore branchée : secrets NEWSLETTER_WEBHOOK_URL et NEWSLETTER_SECRET manquants dans Lovable.";
+const NL_OLD_SCRIPT =
+  "Le script du tableur newsletter n'est pas à jour : colle la dernière version de outils/google-sheets/newsletter.gs, puis Déployer → Gérer les déploiements → crayon → Nouvelle version.";
+
+function newsletterError(res: { code?: string; remaining?: number; needed?: number; max?: number }): AdminResult {
+  if (res.code === "config") return { ok: false, error: NL_MISSING };
+  if (res.code === "forbidden") {
+    return { ok: false, error: "Le script newsletter refuse le mot de passe : NEWSLETTER_SECRET doit être identique à la ligne SECRET du script." };
+  }
+  if (res.code === "unknown") return { ok: false, error: NL_OLD_SCRIPT };
+  if (res.code === "quota") {
+    return {
+      ok: false,
+      error: `Gmail limite les envois : il reste ${res.remaining ?? 0} e-mails aujourd'hui pour ${res.needed ?? "?"} destinataire(s). Réessaie demain ou réduis la liste.`,
+    };
+  }
+  if (res.code === "tooMany") return { ok: false, error: `${res.max ?? 100} destinataires maximum par envoi (limite Gmail).` };
+  return { ok: false, error: "Le script du tableur newsletter a échoué. Regarde ses « Exécutions » dans Apps Script." };
+}
+
+export type MailingInfo =
+  | { ok: true; templates: { name: string; subject: string; body: string }[]; subscribers: number | null; quota: number | null }
+  | { ok: false; error: string };
+
+/** Modèles enregistrés, nombre d'abonnés et e-mails encore possibles aujourd'hui. */
+export const adminMailingInfo = createServerFn({ method: "POST" }).handler(async (): Promise<MailingInfo> => {
+  if (!(await requireLogin())) return NOT_LOGGED;
+  const nl = await import("./newsletter.server");
+  if (!nl.newsletterConfigured()) return { ok: false, error: NL_MISSING };
+  const [tpl, count] = await Promise.all([nl.callNewsletter({ action: "templates" }), nl.callNewsletter({ action: "count" })]);
+  if (tpl.ok !== true) return newsletterError(tpl) as { ok: false; error: string };
+  return {
+    ok: true,
+    templates: tpl.templates ?? [],
+    subscribers: typeof count.count === "number" ? count.count : null,
+    quota: typeof count.quota === "number" ? count.quota : null,
+  };
+});
+
+const templateInput = z.object({
+  name: z.string().trim().min(1, "Donne un nom au modèle.").max(100),
+  subject: z.string().trim().max(200),
+  body: z.string().trim().min(1, "Le texte est vide.").max(10000),
+});
+
+export const adminSaveTemplate = createServerFn({ method: "POST" })
+  .inputValidator((d) => templateInput.parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!(await requireLogin())) return NOT_LOGGED;
+    const nl = await import("./newsletter.server");
+    const res = await nl.callNewsletter({ action: "saveTemplate", ...data });
+    return res.ok === true ? { ok: true, message: `Modèle « ${data.name} » enregistré.` } : newsletterError(res);
+  });
+
+export const adminDeleteTemplate = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ name: z.string().trim().min(1).max(100) }).parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!(await requireLogin())) return NOT_LOGGED;
+    const nl = await import("./newsletter.server");
+    const res = await nl.callNewsletter({ action: "deleteTemplate", name: data.name });
+    return res.ok === true ? { ok: true, message: `Modèle « ${data.name} » supprimé.` } : newsletterError(res);
+  });
+
+const sendInput = z
+  .object({
+    subject: z.string().trim().min(1, "L'objet est vide.").max(200),
+    body: z.string().trim().min(1, "Le texte est vide.").max(10000),
+    audience: z.enum(["abonnes", "liste"]),
+    recipients: z
+      .array(z.object({ email: z.string().trim().toLowerCase().email(), firstName: z.string().trim().max(80) }))
+      .max(100, "100 destinataires maximum par envoi (limite Gmail).")
+      .default([]),
+  })
+  .refine((d) => d.audience === "abonnes" || d.recipients.length > 0, { message: "Ajoute au moins une adresse." });
+
+/** Envoie un mailing personnalisé (prénom) depuis le Gmail Pro'pulse. */
+export const adminSendMailing = createServerFn({ method: "POST" })
+  .inputValidator((d) => sendInput.parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!(await requireLogin())) return NOT_LOGGED;
+    const { usesCircle } = await import("./mailing");
+    if (usesCircle(data.subject + data.body)) {
+      return { ok: false, error: "Le texte contient encore {cercle}, {date}… : choisis un cercle ou retire ces mots." };
+    }
+    const nl = await import("./newsletter.server");
+    const res = await nl.callNewsletter({
+      action: "send",
+      subject: data.subject,
+      body: data.body,
+      audience: data.audience,
+      recipients: data.audience === "liste" ? data.recipients : [],
+      unsubscribeBase: nl.newsletterUrl(),
+    });
+    if (res.ok === true) return { ok: true, message: `Mailing envoyé à ${res.sent ?? 0} personne(s).` };
+    return newsletterError(res);
+  });

@@ -61,7 +61,7 @@ sans compétition.
 | `src/routes/parcours.*` | Interviews et articles (masqués du menu tant qu'il n'y en a aucun) |
 | `src/routes/a-propos.tsx` | À propos, équipe, formulaire pour les pros |
 | `src/routes/equipe.tsx` + `src/lib/admin*.ts`, `github.server.ts` | Espace équipe privé (mot de passe) : ajoute/retire cercles, vidéos, événements par commit GitHub. Voir `outils/espace-equipe.md` |
-| `src/routes/newsletter.tsx` + `src/lib/newsletter.server.ts` + `outils/google-sheets/newsletter.gs` | Newsletter : inscription, annonce d'un cercle (bouton « Annoncer » de l'espace équipe), désinscription en un clic |
+| `src/routes/newsletter.tsx` + `src/lib/newsletter.server.ts` + `outils/google-sheets/newsletter.gs` | Newsletter : inscription (prénom obligatoire), annonce d'un cercle (bouton « Annoncer »), mailings personnalisés de l'espace équipe (`src/lib/mailing.ts`, `src/components/site/TeamMailings.tsx`, modèles dans l'onglet « Modèles »), désinscription en un clic |
 | `src/routes/mentions-legales.tsx`, `confidentialite.tsx` | Pages légales (en FR et en EN) |
 | `src/components/site/` | En-tête (bouton FR/EN), pied de page, cartes, calendrier, formulaires, etc. |
 | `src/lib/brand.ts` | Constantes : nom, e-mail, Instagram, URL du site, clé publique Turnstile, URL du flux Behold |

@@ -9,7 +9,17 @@ export const newsletterConfigured = () =>
 /** Adresse du script : sert aussi de base aux liens de désinscription des e-mails. */
 export const newsletterUrl = () => process.env["NEWSLETTER_WEBHOOK_URL"]?.trim() ?? "";
 
-export type NewsletterReply = { ok?: boolean; code?: string; sent?: number; remaining?: number; needed?: number };
+export type NewsletterReply = {
+  ok?: boolean;
+  code?: string;
+  sent?: number;
+  remaining?: number;
+  needed?: number;
+  max?: number;
+  count?: number;
+  quota?: number;
+  templates?: { name: string; subject: string; body: string }[];
+};
 
 export async function callNewsletter(payload: Record<string, unknown>): Promise<NewsletterReply> {
   const url = newsletterUrl();

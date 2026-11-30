@@ -106,7 +106,8 @@ Version : Nouvelle version → Déployer**. L'adresse `/exec` ne change pas.
 La page **/newsletter** du site (lien à mettre en bio Instagram / Linktree :
 https://propulse-students.lovable.app/newsletter) range chaque inscription dans l'onglet **« Abonnés »**
 du tableur newsletter. Dans l'espace équipe, le bouton **« Annoncer »** d'un cercle envoie un e-mail simple
-à tous les abonnés actifs, avec un lien de désinscription en un clic.
+à tous les abonnés actifs, avec un lien de désinscription en un clic. La section **« Mailings »** de
+l'espace équipe envoie des e-mails personnalisés avec le prénom (voir plus bas).
 
 ## Installation (une fois, connecté·e au compte Pro'pulse, en fenêtre privée)
 
@@ -124,6 +125,24 @@ du tableur newsletter. Dans l'espace équipe, le bouton **« Annoncer »** d'un 
 1. Ajouter le cercle (espace équipe), puis **Publier** dans Lovable : la page doit être en ligne.
 2. Espace équipe → bouton **« Annoncer »** sur le cercle → confirmer.
 3. Chaque abonné reçoit l'e-mail dans sa langue (français ou anglais). L'envoi est noté dans l'onglet « Envois ».
+
+## Mailings personnalisés (espace équipe → section « Mailings »)
+
+1. Choisir un modèle : **Annonce d'un cercle** (2 à 3 semaines avant), **Remerciement après un cercle**,
+   un modèle de l'équipe, ou **Nouveau mailing (vierge)**.
+2. Choisir le cercle concerné : `{cercle}`, `{date}`, `{lieu}`, `{intervenant}` et `{lien}` se remplissent seuls.
+   `{prenom}` est remplacé par le prénom de chaque personne (s'il manque : « Bonjour, »).
+3. Destinataires : les **abonnés de la newsletter** (avec lien de désinscription), ou une **liste collée à la
+   main**, une personne par ligne : `Léa ; lea@univ.fr` (ou juste l'adresse). Pour tester : ta seule adresse.
+4. Vérifier l'**aperçu**, puis **Envoyer**. L'envoi est noté dans l'onglet « Envois ».
+
+**Enregistrer comme modèle** range le texte dans l'onglet **« Modèles »** du tableur newsletter (même nom =
+remplacement). On peut aussi y corriger un modèle à la main.
+
+**Script installé avant le 30 novembre 2026 ?** Les mailings ont besoin de la dernière version de
+`newsletter.gs` : Apps Script → tout remplacer par le nouveau code **en gardant ta ligne `SECRET`** →
+Enregistrer → **Déployer → Gérer les déploiements → crayon → Version : Nouvelle version → Déployer**
+(l'adresse `/exec` ne change pas, rien à toucher dans Lovable).
 
 ## À savoir
 

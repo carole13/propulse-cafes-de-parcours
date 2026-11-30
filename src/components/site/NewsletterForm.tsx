@@ -1,4 +1,4 @@
-/** Inscription à la newsletter : prénom (facultatif), e-mail, accord, anti-robot. */
+/** Inscription à la newsletter : prénom (obligatoire, pour des e-mails personnalisés), e-mail, accord, anti-robot. */
 import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -99,11 +99,12 @@ export function NewsletterForm() {
         <TextField
           id="nl-firstName"
           label={t.firstName}
-          optional
+          required
           autoComplete="given-name"
           maxLength={80}
           value={values.firstName}
           onChange={(e) => setValues((v) => ({ ...v, firstName: e.target.value }))}
+          error={errors["firstName"]}
         />
         <TextField
           id="nl-email"
