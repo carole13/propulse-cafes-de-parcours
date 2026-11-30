@@ -1,26 +1,50 @@
 import { z } from "zod";
 import type { Lang } from "./i18n";
 
-/** Personal email domains refused for circle registration. */
+/**
+ * Messageries personnelles refusées pour l'inscription à un cercle : on demande l'adresse
+ * fournie par l'école ou l'université, qui montre que la personne est étudiante.
+ */
 export const PERSONAL_EMAIL_DOMAINS = [
   "gmail.com",
+  "googlemail.com",
   "hotmail.com",
   "hotmail.fr",
+  "hotmail.co.uk",
   "outlook.com",
   "outlook.fr",
+  "live.com",
   "live.fr",
+  "msn.com",
   "yahoo.com",
   "yahoo.fr",
+  "ymail.com",
   "icloud.com",
+  "me.com",
+  "mac.com",
+  "aol.com",
+  "aol.fr",
+  "proton.me",
+  "protonmail.com",
+  "pm.me",
+  "gmx.fr",
+  "gmx.com",
+  "gmx.de",
+  "yandex.com",
+  "mail.com",
   "orange.fr",
-  "free.fr",
-  "laposte.net",
-  "sfr.fr",
   "wanadoo.fr",
+  "free.fr",
+  "sfr.fr",
+  "neuf.fr",
+  "laposte.net",
+  "bbox.fr",
 ];
 
-export const ACADEMIC_EMAIL_MESSAGE = "Merci d'utiliser ton adresse email étudiante.";
-export const ACADEMIC_EMAIL_MESSAGE_EN = "Please use your student email address.";
+export const ACADEMIC_EMAIL_MESSAGE =
+  "Gmail, iCloud, Outlook, Yahoo… sont des adresses personnelles. Utilise l'adresse donnée par ton école ou ton université : elle nous permet de vérifier que tu es étudiant·e.";
+export const ACADEMIC_EMAIL_MESSAGE_EN =
+  "Gmail, iCloud, Outlook, Yahoo… are personal addresses. Please use the address given by your school or university: it lets us check that you are a student.";
 
 export function isPersonalEmail(email: string): boolean {
   const domain = email.trim().toLowerCase().split("@").pop() ?? "";
@@ -33,6 +57,8 @@ const MSG = {
     firstName: "Ton prénom est requis.",
     lastName: "Ton nom est requis.",
     email: "Ton email est requis.",
+    phone: "Ton numéro de téléphone est requis.",
+    phoneInvalid: "Ce numéro n'est pas valide (ex. 06 12 34 56 78 ou +33 6 12 34 56 78).",
     emailInvalid: "Cette adresse email n'est pas valide.",
     academic: ACADEMIC_EMAIL_MESSAGE,
     motivation: "Dis-nous en quelques mots pourquoi ce cercle t'intéresse.",
@@ -48,6 +74,8 @@ const MSG = {
     firstName: "Please enter your first name.",
     lastName: "Please enter your last name.",
     email: "Please enter your email.",
+    phone: "Please enter your phone number.",
+    phoneInvalid: "This number is not valid (e.g. 06 12 34 56 78 or +33 6 12 34 56 78).",
     emailInvalid: "This email address is not valid.",
     academic: ACADEMIC_EMAIL_MESSAGE_EN,
     motivation: "Tell us in a few words why this circle interests you.",
@@ -65,7 +93,8 @@ const MSG = {
 export function makeRegistrationSchema(lang: Lang = "fr") {
   const m = MSG[lang];
   return z.object({
-    eventId: z.string().uuid(),
+    // Cercle de la base (UUID) ou du fichier src/data/cercles.json (« cercle-… »).
+    eventId: z.union([z.string().uuid(), z.string().regex(/^cercle-[a-z0-9-]+$/)]),
     firstName: z.string().trim().min(1, m.firstName).max(80),
     lastName: z.string().trim().min(1, m.lastName).max(80),
     email: z
@@ -76,6 +105,14 @@ export function makeRegistrationSchema(lang: Lang = "fr") {
       .max(255)
       .email(m.emailInvalid)
       .refine((v) => !isPersonalEmail(v), m.academic),
+    // Numéro français (06…, 07…, 01…) ou international (+…) ; espaces, points et tirets acceptés.
+    phone: z
+      .string()
+      .trim()
+      .min(1, m.phone)
+      .max(25)
+      .transform((v) => v.replace(/[\s.\-()]/g, ""))
+      .refine((v) => /^(0[1-9]\d{8}|\+[1-9]\d{7,14})$/.test(v), m.phoneInvalid),
     motivation: z.string().trim().min(1, m.motivation).max(500, m.max(500)),
     questions: z.string().trim().max(1000, m.max(1000)).optional().default(""),
     consent: z.literal(true, { errorMap: () => ({ message: m.consent }) }),

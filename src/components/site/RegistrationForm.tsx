@@ -4,7 +4,12 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2 } from "lucide-react";
-import { makeRegistrationSchema } from "@/lib/validation";
+import {
+  ACADEMIC_EMAIL_MESSAGE,
+  ACADEMIC_EMAIL_MESSAGE_EN,
+  isPersonalEmail,
+  makeRegistrationSchema,
+} from "@/lib/validation";
 import { registerToCircle, type FormErrorCode } from "@/lib/forms.functions";
 import { defineCopy, useCopy, useLang } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -18,6 +23,9 @@ const COPY = defineCopy({
     email: "Email académique",
     emailPlaceholder: "prenom.nom@ecole.fr",
     emailHint: "Ton adresse fournie par ton école ou ton université.",
+    phone: "Téléphone",
+    phonePlaceholder: "06 12 34 56 78",
+    phoneHint: "Pour te prévenir en cas de changement de dernière minute. Il n'est jamais partagé.",
     motivation: "Pourquoi ce cercle t'intéresse ?",
     questions: "Quelles questions aimerais-tu poser à l'intervenant·e ?",
     consent:
@@ -27,11 +35,15 @@ const COPY = defineCopy({
     submit: "Je m'inscris",
     doneTitle: "C'est noté !",
     doneText: "On a hâte de te rencontrer. On t'envoie les détails pratiques avant le cercle.",
+    requestSubmit: "Demander ma place",
+    requestDoneTitle: "Demande envoyée !",
+    requestDoneText:
+      "Merci ! L'équipe lit toutes les demandes et te répond par e-mail. Si ta place est confirmée, on t'envoie l'adresse exacte.",
     errors: {
       captcha: "La vérification anti-robot a échoué. Merci de réessayer.",
       past: "Ce cercle a déjà eu lieu.",
       full: "Ce cercle est complet. Le prochain sera annoncé sur notre Instagram.",
-      duplicate: "Tu es déjà inscrit·e à ce cercle avec cette adresse email.",
+      duplicate: "Tu as déjà fait une demande pour ce cercle avec cette adresse email.",
       notfound: "Ce cercle est introuvable.",
       error: "Oups, l'inscription n'a pas pu être enregistrée. Réessaie dans un instant.",
     } satisfies Record<FormErrorCode, string>,
@@ -43,6 +55,9 @@ const COPY = defineCopy({
     email: "Student email",
     emailPlaceholder: "firstname.lastname@school.edu",
     emailHint: "The address provided by your school or university.",
+    phone: "Phone",
+    phonePlaceholder: "+33 6 12 34 56 78",
+    phoneHint: "So we can reach you if anything changes at the last minute. It is never shared.",
     motivation: "Why does this circle interest you?",
     questions: "What would you like to ask the speaker?",
     consent: "I agree that Pro'pulse may use my data only to organise this circle.",
@@ -51,11 +66,15 @@ const COPY = defineCopy({
     submit: "Register",
     doneTitle: "You're in!",
     doneText: "We can't wait to meet you. We'll send you the practical details before the circle.",
+    requestSubmit: "Request my seat",
+    requestDoneTitle: "Request sent!",
+    requestDoneText:
+      "Thank you! The team reads every request and will reply by email. If your seat is confirmed, we'll send you the exact address.",
     errors: {
       captcha: "The anti-bot check failed. Please try again.",
       past: "This circle has already taken place.",
       full: "This circle is full. The next one will be announced on our Instagram.",
-      duplicate: "You're already registered for this circle with this email address.",
+      duplicate: "You've already signed up for this circle with this email address.",
       notfound: "This circle could not be found.",
       error: "Sorry, your registration couldn't be saved. Please try again in a moment.",
     },
@@ -65,7 +84,18 @@ const COPY = defineCopy({
 
 type Errors = Partial<Record<string, string>>;
 
-export function RegistrationForm({ eventId, onFull }: { eventId: string; onFull?: () => void }) {
+/**
+ * `onRequest` : cercle en petit comité (l'équipe choisit) ; le bouton devient « Demander ma place ».
+ */
+export function RegistrationForm({
+  eventId,
+  onFull,
+  onRequest = false,
+}: {
+  eventId: string;
+  onFull?: () => void;
+  onRequest?: boolean;
+}) {
   const lang = useLang();
   const t = useCopy(COPY);
   const submit = useServerFn(registerToCircle);
@@ -74,6 +104,7 @@ export function RegistrationForm({ eventId, onFull }: { eventId: string; onFull?
     firstName: "",
     lastName: "",
     email: "",
+    phone: "",
     motivation: "",
     questions: "",
     consent: false,
@@ -84,6 +115,8 @@ export function RegistrationForm({ eventId, onFull }: { eventId: string; onFull?
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState(false);
+
+  const academicMessage = lang === "en" ? ACADEMIC_EMAIL_MESSAGE_EN : ACADEMIC_EMAIL_MESSAGE;
 
   const set = <K extends keyof typeof values>(k: K, v: (typeof values)[K]) =>
     setValues((s) => ({ ...s, [k]: v }));
@@ -132,8 +165,8 @@ export function RegistrationForm({ eventId, onFull }: { eventId: string; onFull?
         className="flex flex-col items-start gap-3 rounded-2xl bg-brand-white p-8 ring-1 ring-border"
       >
         <CheckCircle2 className="size-8 text-brand-blue" aria-hidden="true" />
-        <h3 className="text-2xl">{t.doneTitle}</h3>
-        <p className="text-lg text-brand-ink">{t.doneText}</p>
+        <h3 className="text-2xl">{onRequest ? t.requestDoneTitle : t.doneTitle}</h3>
+        <p className="text-lg text-brand-ink">{onRequest ? t.requestDoneText : t.doneText}</p>
       </div>
     );
   }
@@ -177,9 +210,32 @@ export function RegistrationForm({ eventId, onFull }: { eventId: string; onFull?
         placeholder={t.emailPlaceholder}
         hint={t.emailHint}
         value={values.email}
-        onChange={(e) => set("email", e.target.value)}
+        onChange={(e) => {
+          set("email", e.target.value);
+          if (errors["email"]) setErrors((s) => ({ ...s, email: undefined }));
+        }}
+        // Prévient dès la sortie du champ si l'adresse est personnelle (Gmail, iCloud…).
+        onBlur={(e) => {
+          if (isPersonalEmail(e.target.value) && e.target.value.includes("@")) {
+            setErrors((s) => ({ ...s, email: academicMessage }));
+          }
+        }}
         error={errors["email"]}
         maxLength={255}
+      />
+      <TextField
+        id="phone"
+        type="tel"
+        label={t.phone}
+        autoComplete="tel"
+        inputMode="tel"
+        required
+        placeholder={t.phonePlaceholder}
+        hint={t.phoneHint}
+        value={values.phone}
+        onChange={(e) => set("phone", e.target.value)}
+        error={errors["phone"]}
+        maxLength={25}
       />
       <TextAreaField
         id="motivation"
@@ -239,7 +295,7 @@ export function RegistrationForm({ eventId, onFull }: { eventId: string; onFull?
       )}
 
       <Button type="submit" size="lg" disabled={pending} className="w-full sm:w-auto">
-        {pending ? t.sending : t.submit}
+        {pending ? t.sending : onRequest ? t.requestSubmit : t.submit}
       </Button>
     </form>
   );

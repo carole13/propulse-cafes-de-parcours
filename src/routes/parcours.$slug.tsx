@@ -7,6 +7,7 @@ import { ARTICLE_CATEGORIES, ARTICLE_CATEGORIES_EN } from "@/lib/brand";
 import { defineCopy, pick, useCopy, useLang } from "@/lib/i18n";
 import { formatLongDate } from "@/lib/format";
 import { Badge } from "@/components/site/Brand";
+import { canonical } from "@/lib/seo";
 
 export const Route = createFileRoute("/parcours/$slug")({
   loader: async ({ context, params }) => {
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/parcours/$slug")({
     if (!a) throw notFound();
     return { title: a.title, excerpt: a.excerpt, image: a.cover_image_url };
   },
-  head: ({ loaderData, match }) => {
+  head: ({ loaderData, match, params }) => {
     const lang = match.context.lang;
     if (!loaderData) {
       return { meta: [{ title: pick(lang, "Article introuvable | Pro'pulse", "Story not found | Pro'pulse") }, { name: "robots", content: "noindex" }] };
@@ -27,11 +28,12 @@ export const Route = createFileRoute("/parcours/$slug")({
       { property: "og:description", content: desc },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },
+      canonical(`/parcours/${params.slug}`).meta,
     ];
     if (loaderData.image?.startsWith("https://")) {
       meta.push({ property: "og:image", content: loaderData.image }, { name: "twitter:image", content: loaderData.image });
     }
-    return { meta };
+    return { meta, links: [canonical(`/parcours/${params.slug}`).link] };
   },
   notFoundComponent: NotFound,
   component: ArticlePage,
