@@ -13,7 +13,7 @@ describe("plan du site (public/sitemap.xml)", () => {
   it("toutes les adresses utilisent le domaine du site", () => {
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(locs.length).toBeGreaterThan(0);
-    for (const loc of locs) expect(loc.startsWith(`${SITE_URL}/`)).toBe(true);
+    for (const loc of locs) expect(loc?.startsWith(`${SITE_URL}/`)).toBe(true);
   });
 
   it("robots.txt indique le sitemap", () => {
