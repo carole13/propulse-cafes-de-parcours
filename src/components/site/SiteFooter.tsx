@@ -17,6 +17,7 @@ const COPY = defineCopy({
     frame: PROJECT_FRAME,
     legal: "Mentions légales",
     privacy: "Politique de confidentialité",
+    team: "Espace équipe",
     newTab: "(nouvel onglet)",
     rights: "un projet étudiant",
   },
@@ -25,6 +26,7 @@ const COPY = defineCopy({
     frame: PROJECT_FRAME_EN,
     legal: "Legal notice",
     privacy: "Privacy policy",
+    team: "Team area",
     newTab: "(new tab)",
     rights: "a student project",
   },
@@ -72,6 +74,12 @@ export function SiteFooter() {
             <li>
               <Link to="/confidentialite" className="hover:text-brand-yellow">
                 {t.privacy}
+              </Link>
+            </li>
+            {/* Accès discret à l'espace privé de l'équipe (protégé par mot de passe). */}
+            <li>
+              <Link to="/equipe" rel="nofollow" className="text-brand-white/45 hover:text-brand-yellow">
+                {t.team}
               </Link>
             </li>
           </ul>

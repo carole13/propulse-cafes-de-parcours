@@ -1,0 +1,18 @@
+# Pro'pulse
+
+> Pro'pulse est un projet étudiant du Master UNIC (communication) de l'Université Paris-Panthéon-Assas. Chaque mois, il réunit quelques étudiants et un·e professionnel·le autour d'une table, dans un café ou un bar à Paris, pour parler parcours, métiers et doutes. Sans évaluation, sans compétition.
+
+Les places de chaque cercle sont limitées et attribuées sur demande, par message privé sur Instagram (@propulse.students). Contact : propulse382@gmail.com.
+
+## Pages
+
+- [Accueil](https://propulse-students.lovable.app/): le principe des cercles et le prochain cercle annoncé
+- [Agenda](https://propulse-students.lovable.app/agenda): les cercles Pro'pulse et une sélection de forums, salons et conférences pour étudiants en communication à Paris
+- [Actualités](https://propulse-students.lovable.app/actualites): interviews vidéo de professionnels sur leur parcours et leur métier
+- [À propos](https://propulse-students.lovable.app/a-propos): le projet, son cadre et le formulaire pour les professionnels qui veulent intervenir
+
+## Optional
+
+- [Instagram](https://www.instagram.com/propulse.students/): annonces des cercles et inscriptions
+- [Mentions légales](https://propulse-students.lovable.app/mentions-legales)
+- [Politique de confidentialité](https://propulse-students.lovable.app/confidentialite)

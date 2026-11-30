@@ -8,6 +8,7 @@ import { EventCard } from "@/components/site/EventCard";
 import { EventCalendar } from "@/components/site/EventCalendar";
 import { Emph } from "@/components/site/Brand";
 import { cn } from "@/lib/utils";
+import { canonical } from "@/lib/seo";
 
 const searchSchema = z.object({
   filtre: z.enum(["tous", "cercles", "externes"]).catch("tous").default("tous"),
@@ -32,7 +33,9 @@ export const Route = createFileRoute("/agenda/")({
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
+        canonical("/agenda").meta,
       ],
+      links: [canonical("/agenda").link],
     };
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(upcomingEventsQuery),

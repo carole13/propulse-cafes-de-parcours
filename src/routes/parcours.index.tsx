@@ -7,6 +7,7 @@ import { defineCopy, pick, useCopy, useLang } from "@/lib/i18n";
 import { ArticleCard } from "@/components/site/ArticleCard";
 import { Emph } from "@/components/site/Brand";
 import { cn } from "@/lib/utils";
+import { canonical } from "@/lib/seo";
 
 const searchSchema = z.object({
   categorie: z.enum(["toutes", "interview", "parcours-atypique", "vos-questions"]).catch("toutes").default("toutes"),
@@ -30,7 +31,9 @@ export const Route = createFileRoute("/parcours/")({
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
+        canonical("/parcours").meta,
       ],
+      links: [canonical("/parcours").link],
     };
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(articlesQuery()),

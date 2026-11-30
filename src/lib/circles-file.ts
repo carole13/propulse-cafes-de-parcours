@@ -2,8 +2,9 @@
  * Cercles Pro'pulse gérés depuis GitHub (fichier `src/data/cercles.json`).
  *
  * Ils s'ajoutent aux cercles de la base Supabase. Un cercle du fichier a une
- * inscription « sur demande » : pas de formulaire, l'étudiant écrit à l'équipe
- * en message privé sur Instagram, et l'équipe choisit qui participe.
+ * inscription « sur demande » : l'étudiant demande sa place avec le formulaire du site
+ * (réponses rangées dans le Google Sheet de l'équipe) ou, si `"inscription": "message"`,
+ * en message privé sur Instagram. Dans les deux cas, l'équipe choisit qui participe.
  * Voir `src/data/README.md`.
  */
 import { z } from "zod";
@@ -12,7 +13,7 @@ import type { EventRow } from "./content.functions";
 
 export const FILE_CIRCLE_PREFIX = "cercle-";
 
-const circleSchema = z.object({
+export const circleSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/, "id en minuscules, chiffres et tirets"),
   title: z.string().min(1),
   description: z.string().nullable().optional(),
@@ -30,7 +31,11 @@ const circleSchema = z.object({
     .optional(),
   capacity: z.number().int().positive().nullable().optional(),
   image: z.string().nullable().optional(),
-  inscription: z.literal("message").default("message"),
+  /**
+   * « formulaire » (par défaut) : demande de place par le formulaire du site, rangée dans le
+   * Google Sheet de l'équipe (un onglet par cercle). « message » : par message privé Instagram.
+   */
+  inscription: z.enum(["formulaire", "message"]).default("formulaire"),
   /** Version anglaise facultative (affichée quand le site est en anglais). */
   en: z
     .object({
@@ -70,7 +75,7 @@ export function parseFileCircles(input: unknown): EventRow[] {
       capacity: c.capacity ?? null,
       external_url: null,
       image_url: c.image ?? null,
-      registration: c.inscription,
+      registration: c.inscription === "message" ? "message" : "sheet",
       ...(c.en ? { en: c.en } : {}),
     });
   }
@@ -87,4 +92,17 @@ export function upcomingFileCircles(now: Date = new Date()): EventRow[] {
 /** Un cercle du fichier par son identifiant de page (`cercle-…`), passé ou à venir. */
 export function findFileCircle(id: string): EventRow | null {
   return parseFileCircles(raw).find((e) => e.id === id) ?? null;
+}
+
+/** Cercle « sur demande » : l'équipe choisit les participants (formulaire Google Sheet ou Instagram). */
+export const isOnRequest = (e: Pick<EventRow, "registration">) =>
+  e.registration === "message" || e.registration === "sheet";
+
+/**
+ * Nom de l'onglet du Google Sheet pour un cercle : « 2026-12-15 Le conseil, vu de l'intérieur ».
+ * Google refuse les caractères [ ] * ? : / \ et les noms de plus de 100 caractères.
+ */
+export function sheetTabName(e: Pick<EventRow, "start_at" | "title">): string {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(e.start_at));
+  return `${day} ${e.title}`.replace(/[[\]*?:/\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
 }

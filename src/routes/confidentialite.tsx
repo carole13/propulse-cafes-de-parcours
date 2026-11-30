@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CONTACT_EMAIL, PROJECT_FRAME, PROJECT_FRAME_EN } from "@/lib/brand";
 import { pick, useLang } from "@/lib/i18n";
+import { canonical } from "@/lib/seo";
 
 export const Route = createFileRoute("/confidentialite")({
   head: ({ match }) => {
@@ -23,7 +24,9 @@ export const Route = createFileRoute("/confidentialite")({
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary" },
+        canonical("/confidentialite").meta,
       ],
+      links: [canonical("/confidentialite").link],
     };
   },
   component: Privacy,
@@ -48,7 +51,7 @@ function Privacy() {
             </p>
             <h2>Data we collect</h2>
             <p>
-              Circle registration: first name, last name, student email, motivation, questions.
+              Circle registration: first name, last name, student email, phone number, motivation, questions.
               Contact form: name, email, company/position, message.
             </p>
             <h2>Purpose and legal basis</h2>
@@ -73,11 +76,19 @@ function Privacy() {
             </p>
             <ul>
               <li>Lovable (hosting of the website and database);</li>
+              <li>
+                Google (Google Sheets: seat requests for circles are stored in a spreadsheet that
+                only the Pro'pulse team can open);
+              </li>
               <li>Cloudflare Turnstile (anti-bot protection on forms: IP address, browser);</li>
               <li>
                 Resend (email notification sent to the team for each message or registration);
               </li>
-              <li>Behold (display of Pro'pulse's latest Instagram posts, with no visitor data).</li>
+              <li>Behold (display of Pro'pulse's latest Instagram posts, with no visitor data);</li>
+              <li>
+                YouTube, Instagram or TikTok (videos on the News page): a video player only loads
+                when you click « Play video », and the platform may then set its own cookies.
+              </li>
             </ul>
             <h2>Your rights</h2>
             <p>
@@ -96,7 +107,7 @@ function Privacy() {
             </p>
             <h2>Données collectées</h2>
             <p>
-              Inscription à un cercle : prénom, nom, email académique, motivation, questions.
+              Inscription à un cercle : prénom, nom, email académique, téléphone, motivation, questions.
               Formulaire de contact : nom, email, entreprise/poste, message.
             </p>
             <h2>Finalité et base légale</h2>
@@ -122,6 +133,10 @@ function Privacy() {
             <ul>
               <li>Lovable (hébergement du site et de la base de données) ;</li>
               <li>
+                Google (Google Sheets : les demandes de place aux cercles sont rangées dans un
+                tableur que seule l'équipe Pro'pulse peut ouvrir) ;
+              </li>
+              <li>
                 Cloudflare Turnstile (protection anti-robot des formulaires : adresse IP,
                 navigateur) ;
               </li>
@@ -131,7 +146,12 @@ function Privacy() {
               </li>
               <li>
                 Behold (affichage des dernières publications Instagram de Pro'pulse, sans donnée sur
-                les visiteurs).
+                les visiteurs) ;
+              </li>
+              <li>
+                YouTube, Instagram ou TikTok (vidéos de la page Actualités) : le lecteur ne se charge
+                que si tu cliques sur « Lire la vidéo », et la plateforme peut alors déposer ses
+                propres cookies.
               </li>
             </ul>
             <h2>Tes droits</h2>

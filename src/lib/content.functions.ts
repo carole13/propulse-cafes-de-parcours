@@ -44,8 +44,13 @@ export type EventRow = {
   image_url: string | null;
   /** Photo de l'intervenant·e (cercles du fichier src/data/cercles.json). */
   speaker_photo_url?: string | null;
-  /** « message » : inscription sur demande, sans formulaire. Absent = formulaire. */
-  registration?: "form" | "message";
+  /**
+   * Mode d'inscription :
+   * - absent ou « form » : formulaire, enregistré dans la base (cercles Supabase) ;
+   * - « sheet » : demande de place par formulaire, envoyée dans le Google Sheet de l'équipe ;
+   * - « message » : demande de place par message privé Instagram, sans formulaire.
+   */
+  registration?: "form" | "message" | "sheet";
   /** Version anglaise facultative des textes (fichiers de src/data). Voir src/lib/localize.ts. */
   en?: EventTranslation;
 };
