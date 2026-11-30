@@ -39,8 +39,16 @@ Rien n'apparaît sur le site sans ce Merge. Les événements passés disparaisse
 Le fichier `cercles.json` contient les cercles organisés par l'équipe (en fuchsia dans le calendrier).
 Ils s'ajoutent aux cercles de la base Supabase et apparaissent aussi dans l'encart « Prochain cercle » de l'accueil.
 
-L'inscription y est **sur demande** : pas de formulaire, la page du cercle invite à écrire en message privé
-sur Instagram, et l'équipe choisit les participants. L'adresse exacte est envoyée aux personnes retenues.
+L'inscription y est **sur demande** : la page du cercle affiche un formulaire (nom, prénom, e-mail
+universitaire, pourquoi ce cercle, question pour l'intervenant·e). Chaque demande arrive :
+- dans le **Google Sheet des réponses**, dans un onglet créé automatiquement pour le cercle
+  (« 2026-12-15 Titre du cercle ») ;
+- par e-mail à l'équipe (si Resend est configuré).
+
+L'équipe choisit ensuite les participants et leur envoie l'adresse exacte. Installation du Google Sheet :
+voir `outils/google-sheets/README.md`.
+
+Pour revenir à l'ancienne méthode (message privé Instagram, sans formulaire), ajouter `"inscription": "message"`.
 
 ## Format d'un cercle
 
@@ -57,8 +65,7 @@ sur Instagram, et l'équipe choisit les participants. L'adresse exacte est envoy
     "role": "Poste chez Entreprise",
     "bio": "Une ou deux phrases.",
     "photo": "/intervenants/prenom-nom.jpg"
-  },
-  "inscription": "message"
+  }
 }
 ```
 
@@ -105,3 +112,31 @@ contenus de ces fichiers, on peut ajouter un bloc `"en"` facultatif (sinon le fr
 ```
 
 `speaker_role` et `speaker_bio` ne concernent que les cercles (`cercles.json`).
+
+# Actualités : interviews vidéo (page /actualites)
+
+Le fichier `actualites.json` alimente la page **Actualités**. Une entrée = une vidéo :
+
+```json
+{
+  "id": "interview-prenom-nom-2026-12",
+  "date": "2026-12-10",
+  "title": "Consultante : à quoi ressemble vraiment une journée ?",
+  "description": "Isotta revient sur son parcours, de Panthéon-Assas au conseil.",
+  "video": "https://www.youtube.com/watch?v=XXXXXXXXXXX",
+  "speaker": { "name": "Prénom Nom", "role": "Poste chez Entreprise" },
+  "en": {
+    "title": "Consultant: what does a day really look like?",
+    "description": "Isotta looks back on her path, from Panthéon-Assas to consulting.",
+    "speaker_role": "Position at Company"
+  }
+}
+```
+
+- `video` : l'adresse de la vidéo, copiée depuis le navigateur ou le bouton Partager. Sont acceptés :
+  YouTube (vidéo, lien `youtu.be`, Short), Instagram (reel ou publication) et TikTok.
+  Une adresse non reconnue est ignorée, et un test le signale.
+- `date` : date de publication (AAAA-MM-JJ). Les vidéos les plus récentes s'affichent en premier.
+- `speaker` et `en` sont facultatifs. Publier une interview **avec l'accord** de la personne.
+- Le lecteur vidéo ne se charge qu'au clic : la page reste rapide et sans cookie tiers avant le clic.
+- Conseil référencement : YouTube est le meilleur choix (Google affiche la vignette dans ses résultats).

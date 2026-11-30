@@ -53,6 +53,7 @@ sans compétition.
 |---|---|
 | `src/routes/index.tsx` | Accueil : hero, prochain cercle, « Comment ça marche », approche, Instagram, appel aux pros |
 | `src/routes/agenda.index.tsx`, `agenda.$id.tsx` | Agenda (vue calendrier ou liste) et page d'un cercle |
+| `src/routes/actualites.tsx` | Actualités : interviews vidéo (YouTube, Instagram, TikTok) depuis `src/data/actualites.json` |
 | `src/routes/parcours.*` | Interviews et articles (masqués du menu tant qu'il n'y en a aucun) |
 | `src/routes/a-propos.tsx` | À propos, équipe, formulaire pour les pros |
 | `src/routes/mentions-legales.tsx`, `confidentialite.tsx` | Pages légales (en FR et en EN) |
@@ -61,6 +62,7 @@ sans compétition.
 | `src/lib/i18n.ts` | Système de langue FR / EN |
 | `src/lib/content.functions.ts` | Lecture des événements et articles (base + fichiers de `src/data`) |
 | `src/lib/forms.functions.ts`, `validation.ts` | Inscriptions et contact (validation, Turnstile, codes d'erreur) |
+| `src/lib/sheets.server.ts` + `outils/google-sheets/` | Demandes de place aux cercles envoyées dans le Google Sheet de l'équipe (Apps Script) |
 | `src/lib/notify.server.ts` | E-mail à l'équipe à chaque message ou inscription (Resend) |
 | `src/lib/instagram*.ts` | Fil Instagram (flux Behold, cache de 6 h côté serveur) |
 | `src/styles.css` | Couleurs, polices, rayons, animations |
@@ -71,7 +73,9 @@ sans compétition.
 La documentation détaillée est dans `src/data/README.md`.
 
 - **`cercles.json`** : les cercles Pro'pulse. Chaque cercle a :
-  - une **inscription sur demande** : pas de formulaire, l'étudiant écrit en message privé sur Instagram ;
+  - une **inscription sur demande** par formulaire (nom, prénom, e-mail universitaire, motivation, question).
+    Les demandes vont dans le Google Sheet de l'équipe, un onglet par cercle (voir `outils/google-sheets/README.md`).
+    `"inscription": "message"` revient à l'ancienne méthode (message privé Instagram) ;
   - une photo d'intervenant·e, rangée dans `public/intervenants/` et publiée **avec son accord** ;
   - un bloc `"en"` facultatif pour la version anglaise.
   - La page d'un cercle est à l'adresse `/agenda/cercle-<id>`.
@@ -81,6 +85,7 @@ La documentation détaillée est dans `src/data/README.md`.
   - Quand l'heure n'est pas publiée, l'indiquer dans le champ `why`.
   - Ajouter le bloc `"en"` (titre, description, lieu, secteur).
   - Les événements passés disparaissent tout seuls.
+- **`actualites.json`** : les vidéos de la page Actualités (format dans `src/data/README.md`).
 - **`equipe.json`** : vide pour l'instant, **et c'est voulu**. L'équipe reste présentée de façon
   collective (« un projet éducatif »). Ne pas ajouter de noms sans demande explicite.
 - Les tests (`src/lib/*.test.ts`) vérifient que ces fichiers sont valides et que tous les événements
@@ -129,7 +134,8 @@ La documentation détaillée est dans `src/data/README.md`.
 - **Les secrets sont dans Lovable** (More → Settings → Secrets), **jamais dans le code** :
   - `TURNSTILE_SECRET_KEY` ;
   - `RESEND_API_KEY` ;
-  - `CONTACT_NOTIFY_EMAIL`.
+  - `CONTACT_NOTIFY_EMAIL` ;
+  - `GOOGLE_SHEET_WEBHOOK_URL` et `GOOGLE_SHEET_SECRET` (formulaire des cercles → Google Sheet).
 - **Les clés publiques peuvent être dans le code** : clé publique Turnstile, URL du flux Behold, URL et clé `publishable` Supabase dans `.env`.
 - **Services** (tous en plan gratuit) :
   - **Cloudflare Turnstile** : anti-robot des formulaires, pour le hostname `propulse-students.lovable.app` ;

@@ -4,7 +4,8 @@
  * Each call verifies the Cloudflare Turnstile token server-side first.
  */
 import { createServerFn } from "@tanstack/react-start";
-import { contactSchema, registrationSchema } from "./validation";
+import { contactSchema, registrationSchema, type RegistrationInput } from "./validation";
+import { findFileCircle, isFileCircleId, sheetTabName } from "./circles-file";
 
 /** Le `code` permet au formulaire d'afficher le message dans la langue du site. */
 export type FormErrorCode = "full" | "past" | "duplicate" | "captcha" | "notfound" | "error";
@@ -33,6 +34,9 @@ export const registerToCircle = createServerFn({ method: "POST" })
     if (!(await verifyTurnstile(data.turnstileToken))) {
       return { ok: false, code: "captcha", error: "La vérification anti-robot a échoué. Merci de réessayer." };
     }
+    // Cercle du fichier src/data/cercles.json : la demande va dans le Google Sheet de l'équipe.
+    if (isFileCircleId(data.eventId)) return requestFileCircleSeat(data);
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: event } = await supabaseAdmin
@@ -89,6 +93,49 @@ export const registerToCircle = createServerFn({ method: "POST" })
     });
     return { ok: true };
   });
+
+/** Demande de place pour un cercle du fichier : un onglet par cercle dans le Google Sheet. */
+async function requestFileCircleSeat(data: RegistrationInput): Promise<Result> {
+  const circle = findFileCircle(data.eventId);
+  if (!circle || circle.registration !== "sheet") {
+    return { ok: false, code: "notfound", error: "Ce cercle est introuvable." };
+  }
+  if (new Date(circle.start_at).getTime() < Date.now()) {
+    return { ok: false, code: "past", error: "Ce cercle a déjà eu lieu." };
+  }
+  const { appendToSheet } = await import("./sheets.server");
+  const saved = await appendToSheet({
+    tab: sheetTabName(circle),
+    eventTitle: circle.title,
+    firstName: data.firstName,
+    lastName: data.lastName,
+    email: data.email,
+    motivation: data.motivation,
+    questions: data.questions,
+  });
+  if (!saved.ok) {
+    return saved.code === "duplicate"
+      ? { ok: false, code: "duplicate", error: "Tu as déjà demandé ta place pour ce cercle avec cette adresse email." }
+      : { ok: false, code: "error", error: "Oups, ta demande n'a pas pu être enregistrée. Réessaie dans un instant." };
+  }
+  const { notifyTeam } = await import("./notify.server");
+  await notifyTeam({
+    subject: `Demande de place : ${data.firstName} ${data.lastName} (${circle.title})`,
+    replyTo: data.email,
+    lines: [
+      `Nouvelle demande de place pour le cercle « ${circle.title} ».`,
+      "Elle est aussi rangée dans le Google Sheet des réponses.",
+      "",
+      `Nom : ${data.firstName} ${data.lastName}`,
+      `Email : ${data.email}`,
+      "",
+      "Pourquoi ce cercle l'intéresse :",
+      data.motivation,
+      ...(data.questions ? ["", "Question pour l'intervenant·e :", data.questions] : []),
+    ],
+  });
+  return { ok: true };
+}
 
 export const sendContactMessage = createServerFn({ method: "POST" })
   .inputValidator((d) => contactSchema.parse(d))

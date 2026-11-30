@@ -76,11 +76,19 @@ function Privacy() {
             </p>
             <ul>
               <li>Lovable (hosting of the website and database);</li>
+              <li>
+                Google (Google Sheets: seat requests for circles are stored in a spreadsheet that
+                only the Pro'pulse team can open);
+              </li>
               <li>Cloudflare Turnstile (anti-bot protection on forms: IP address, browser);</li>
               <li>
                 Resend (email notification sent to the team for each message or registration);
               </li>
-              <li>Behold (display of Pro'pulse's latest Instagram posts, with no visitor data).</li>
+              <li>Behold (display of Pro'pulse's latest Instagram posts, with no visitor data);</li>
+              <li>
+                YouTube, Instagram or TikTok (videos on the News page): a video player only loads
+                when you click « Play video », and the platform may then set its own cookies.
+              </li>
             </ul>
             <h2>Your rights</h2>
             <p>
@@ -125,6 +133,10 @@ function Privacy() {
             <ul>
               <li>Lovable (hébergement du site et de la base de données) ;</li>
               <li>
+                Google (Google Sheets : les demandes de place aux cercles sont rangées dans un
+                tableur que seule l'équipe Pro'pulse peut ouvrir) ;
+              </li>
+              <li>
                 Cloudflare Turnstile (protection anti-robot des formulaires : adresse IP,
                 navigateur) ;
               </li>
@@ -134,7 +146,12 @@ function Privacy() {
               </li>
               <li>
                 Behold (affichage des dernières publications Instagram de Pro'pulse, sans donnée sur
-                les visiteurs).
+                les visiteurs) ;
+              </li>
+              <li>
+                YouTube, Instagram ou TikTok (vidéos de la page Actualités) : le lecteur ne se charge
+                que si tu cliques sur « Lire la vidéo », et la plateforme peut alors déposer ses
+                propres cookies.
               </li>
             </ul>
             <h2>Tes droits</h2>

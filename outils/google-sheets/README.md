@@ -1,0 +1,58 @@
+# Recevoir les demandes de place dans Google Sheets
+
+Le formulaire d'une page de cercle envoie chaque demande dans le Google Sheet « réponse formulaire »,
+**un onglet par cercle**, créé tout seul au premier inscrit (ex. « 2026-12-15 Le conseil, vu de l'intérieur »).
+Tout est gratuit. À faire **une seule fois** (environ 10 minutes).
+
+## 1. Coller le script dans le tableur
+
+1. Ouvrir le Google Sheet des réponses.
+2. Menu **Extensions → Apps Script**.
+3. Tout effacer dans l'éditeur, puis coller le contenu de `inscriptions.gs` (ce dossier).
+4. À la ligne `const SECRET = "…"`, remplacer le texte par un **mot de passe long inventé**
+   (au moins 30 caractères, sans espace, ex. trois mots et des chiffres). Le garder de côté.
+5. Cliquer sur l'icône **Enregistrer** (disquette).
+
+## 2. Publier le script
+
+1. En haut à droite : **Déployer → Nouveau déploiement**.
+2. Roue dentée à côté de « Sélectionner le type » → **Application Web**.
+3. Remplir :
+   - Description : `Inscriptions Pro'pulse` ;
+   - Exécuter en tant que : **Moi** ;
+   - Qui a accès : **Tout le monde**.
+     (C'est nécessaire pour que le site puisse envoyer les demandes. Personne ne peut **lire** le tableur
+     pour autant, et sans le mot de passe le script refuse toute écriture.)
+4. **Déployer**. Google demande d'autoriser l'accès : choisir son compte, puis
+   « Paramètres avancés » → « Accéder à … (non sécurisé) » → **Autoriser**. C'est normal : le script
+   est le vôtre et n'est pas vérifié par Google.
+5. Copier l'**URL de l'application Web** (elle finit par `/exec`).
+
+## 3. Donner les deux valeurs à Lovable
+
+Dans Lovable : **More → Settings → Secrets** (ou Cloud → Secrets), ajouter :
+
+| Nom du secret | Valeur |
+|---|---|
+| `GOOGLE_SHEET_WEBHOOK_URL` | l'URL `…/exec` copiée à l'étape 2 |
+| `GOOGLE_SHEET_SECRET` | le mot de passe mis dans le script à l'étape 1 |
+
+Puis **Publish → Update**.
+
+## 4. Tester
+
+Ajouter un cercle à venir dans `src/data/cercles.json`, ouvrir sa page et envoyer une demande avec une
+adresse universitaire. Un onglet doit apparaître dans le tableur.
+
+Si rien n'arrive : le site affiche « ta demande n'a pas pu être enregistrée ». Vérifier que les deux
+secrets sont bien remplis et que le mot de passe est identique des deux côtés.
+
+## À savoir
+
+- **Modifier le script** plus tard : après l'avoir enregistré, faire **Déployer → Gérer les déploiements →
+  crayon → Version : Nouvelle version → Déployer**. Sinon l'ancienne version reste en ligne.
+- **Partager le tableur** avec l'équipe : bouton Partager, en « Éditeur », **personne par personne**.
+  Ne jamais activer « Tous les utilisateurs disposant du lien » : il contient des données personnelles.
+- **RGPD** : supprimer les onglets des cercles de plus de 12 mois (règle de l'équipe).
+- Une même adresse e-mail ne peut demander qu'une fois sa place pour un cercle donné.
+- La colonne « Statut » est libre : par exemple « retenu·e », « liste d'attente », « adresse envoyée ».

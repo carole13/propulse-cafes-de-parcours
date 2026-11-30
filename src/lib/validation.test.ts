@@ -37,4 +37,13 @@ describe("registration rules", () => {
   it("requires consent", () => {
     expect(registrationSchema.safeParse({ ...base, consent: false }).success).toBe(false);
   });
+
+  it("accepts a circle from the file (cercle-…) and refuses other ids", () => {
+    expect(registrationSchema.safeParse({ ...base, eventId: "cercle-com-2026-12" }).success).toBe(true);
+    expect(registrationSchema.safeParse({ ...base, eventId: "../hack" }).success).toBe(false);
+  });
+
+  it.each(["x@me.com", "x@proton.me", "x@live.com", "X@GMAIL.COM"])("refuses personal address %s", (email) => {
+    expect(registrationSchema.safeParse({ ...base, email }).success).toBe(false);
+  });
 });

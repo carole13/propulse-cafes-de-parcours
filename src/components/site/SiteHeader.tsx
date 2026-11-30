@@ -9,7 +9,13 @@ import { Logo } from "./Brand";
 
 const COPY = defineCopy({
   fr: {
-    nav: { "/": "Accueil", "/agenda": "Agenda", "/parcours": "Parcours", "/a-propos": "À propos" },
+    nav: {
+      "/": "Accueil",
+      "/agenda": "Agenda",
+      "/actualites": "Actualités",
+      "/parcours": "Parcours",
+      "/a-propos": "À propos",
+    },
     home: "Pro'pulse, accueil",
     main: "Navigation principale",
     mobile: "Navigation mobile",
@@ -19,7 +25,7 @@ const COPY = defineCopy({
     switchTo: { fr: "Afficher le site en français", en: "Show the site in English" },
   },
   en: {
-    nav: { "/": "Home", "/agenda": "Events", "/parcours": "Stories", "/a-propos": "About" },
+    nav: { "/": "Home", "/agenda": "Events", "/actualites": "News", "/parcours": "Stories", "/a-propos": "About" },
     home: "Pro'pulse, home",
     main: "Main navigation",
     mobile: "Mobile navigation",
@@ -30,7 +36,7 @@ const COPY = defineCopy({
   },
 });
 
-const ROUTES = ["/", "/agenda", "/parcours", "/a-propos"] as const;
+const ROUTES = ["/", "/agenda", "/actualites", "/parcours", "/a-propos"] as const;
 
 /** Bouton FR | EN : la langue active est en jaune. */
 function LanguageSwitch({ className }: { className?: string }) {

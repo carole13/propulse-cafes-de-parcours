@@ -10,6 +10,7 @@ import { localizeEvent } from "@/lib/localize";
 import { Badge } from "@/components/site/Brand";
 import { RegistrationForm } from "@/components/site/RegistrationForm";
 import { RequestSeat } from "@/components/site/RequestSeat";
+import { isOnRequest } from "@/lib/circles-file";
 import { canonical, circleJsonLd, jsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/agenda/$id")({
@@ -100,6 +101,12 @@ const COPY = defineCopy({
     register: "Je m'inscris",
     past: "Ce cercle a déjà eu lieu. Rendez-vous au prochain !",
     fullBefore: "Ce cercle est complet. Le prochain sera annoncé sur notre",
+    sheetIntro: {
+      before: "Ce cercle se fait en",
+      strong: "petit comité",
+      after:
+        ": remplis ce formulaire pour demander ta place. L'équipe lit toutes les demandes et te répond par e-mail.",
+    },
     newTab: "(nouvel onglet)",
   },
   en: {
@@ -119,6 +126,11 @@ const COPY = defineCopy({
     register: "Register",
     past: "This circle has already taken place. See you at the next one!",
     fullBefore: "This circle is full. The next one will be announced on our",
+    sheetIntro: {
+      before: "This circle is a",
+      strong: "small group",
+      after: ": fill in this form to request a seat. The team reads every request and replies by email.",
+    },
     newTab: "(new tab)",
   },
 });
@@ -226,7 +238,7 @@ function CirclePage() {
                 {event.location}
               </li>
             )}
-            {event.registration === "message" && (
+            {isOnRequest(event) && (
               <li className="flex gap-3">
                 <Lock className="size-5 shrink-0" aria-hidden="true" />
                 {t.onRequest}
@@ -245,7 +257,7 @@ function CirclePage() {
       <section aria-labelledby="inscription" className="bg-brand-mist">
         <div className="container-page max-w-3xl py-12 md:py-20">
           <h2 id="inscription" className="text-3xl md:text-4xl">
-            {event.registration === "message" ? t.request : t.register}
+            {isOnRequest(event) ? t.request : t.register}
           </h2>
           <div className="mt-8">
             {isPast ? (
@@ -265,6 +277,13 @@ function CirclePage() {
               </p>
             ) : event.registration === "message" ? (
               <RequestSeat />
+            ) : event.registration === "sheet" ? (
+              <>
+                <p className="mb-8 text-lg text-brand-ink">
+                  {t.sheetIntro.before} <strong>{t.sheetIntro.strong}</strong> {t.sheetIntro.after}
+                </p>
+                <RegistrationForm eventId={event.id} onRequest />
+              </>
             ) : (
               <RegistrationForm eventId={event.id} onFull={() => setForcedFull(true)} />
             )}

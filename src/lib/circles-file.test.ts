@@ -1,6 +1,8 @@
 import {
   findFileCircle,
   isFileCircleId,
+  isOnRequest,
+  sheetTabName,
   parseFileCircles,
   upcomingFileCircles,
 } from "./circles-file";
@@ -27,8 +29,21 @@ describe("cercles du fichier", () => {
       type: "propulse",
       speaker_name: "Camille Test",
       speaker_photo_url: "/intervenants/test.jpg",
-      registration: "message",
+      registration: "sheet",
     });
+  });
+
+  it("garde l'inscription par message Instagram quand le fichier la demande", () => {
+    const [c] = parseFileCircles([{ ...valid, inscription: "message" }]);
+    expect(c?.registration).toBe("message");
+    expect(c && isOnRequest(c)).toBe(true);
+  });
+
+  it("nomme l'onglet du Google Sheet avec la date et le titre, sans caractère interdit", () => {
+    expect(sheetTabName({ start_at: "2026-12-15T18:30:00+01:00", title: "Com : RP/influence ?" })).toBe(
+      "2026-12-15 Com RP influence",
+    );
+    expect(sheetTabName({ start_at: "2026-12-15T23:30:00Z", title: "x".repeat(200) })).toHaveLength(100);
   });
 
   it("ignore une entrée mal formée", () => {
