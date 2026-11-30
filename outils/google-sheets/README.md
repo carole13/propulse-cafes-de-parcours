@@ -63,7 +63,25 @@ Les e-mails partent **du compte Gmail propriétaire du tableur** (gratuit, limit
 pour un compte Gmail). Au premier envoi, Google redemande une autorisation (accès à Gmail) : c'est normal.
 La date d'envoi est notée dans la colonne « Dernier rappel envoyé ».
 
-## Script déjà installé avant le 30 novembre 2026 ?
+## Places limitées
+
+Si un cercle a un nombre de places (champ « Nombre de places » de l'espace équipe, ou `capacity` dans
+`cercles.json`), sa page affiche « X places restantes ». Le compteur baisse à **chaque demande reçue**
+(chaque ligne de l'onglet du cercle). Quand il arrive à zéro, le formulaire est remplacé par « Complet ».
+Supprimer une ligne de l'onglet (désistement) libère une place.
+
+## Mettre à jour un script déjà installé
+
+À faire après chaque modification de `inscriptions.gs` sur GitHub (dernière : 30 novembre 2026,
+compteur de places et téléphone qui garde son 0) :
+
+1. Copier le contenu à jour de `inscriptions.gs` (bouton Copier sur GitHub).
+2. Dans Apps Script : tout sélectionner, coller, puis **remettre votre ligne `const SECRET = …`**
+   (votre mot de passe, pas `REMPLACER-…`). Enregistrer (Cmd + S).
+3. **Déployer → Gérer les déploiements → crayon → Version : Nouvelle version → Déployer.**
+   L'adresse `/exec` ne change pas : rien à modifier dans Lovable.
+
+## Ancien paragraphe : script installé avant le 30 novembre 2026 ?
 
 Pour recevoir aussi les messages des pros : recoller le contenu à jour de `inscriptions.gs` (en gardant
 **votre** ligne `const SECRET = …`), enregistrer, puis **Déployer → Gérer les déploiements → crayon →

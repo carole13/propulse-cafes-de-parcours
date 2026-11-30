@@ -31,6 +31,10 @@ sans compétition.
   ```
 - **Aperçu local** : `bun run dev`. Ajoute `--host 127.0.0.1` si le port IPv6 pose problème.
 - **Messages de commit** : en français et explicites (ce qui change pour le site, pas seulement le code).
+- **Vitesse (30/11)** : `src/start.ts` n'enregistre plus `attachSupabaseAuth` (pas de comptes
+  utilisateurs ; retirait ~50 Ko de JavaScript). Si Lovable le remet, le retirer à nouveau. Logos réduits
+  dans `public/logo-*.png`, police Noto Serif limitée à la variante utilisée, données gardées 1 min
+  côté navigateur (`src/router.tsx`).
 - **Fichiers à ne jamais modifier à la main** :
   - `src/integrations/supabase/*` (généré par Lovable) ;
   - `src/routeTree.gen.ts` (généré) ;

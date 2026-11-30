@@ -35,6 +35,11 @@ function doPost(e) {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     if (data.kind === "contact") return ajouterMessagePro_(ss, data);
     const tab = String(data.tab || "Sans titre").slice(0, 100);
+    // Compteur de places : nombre de demandes déjà reçues pour ce cercle.
+    if (data.action === "count") {
+      const existing = ss.getSheetByName(tab);
+      return reply({ ok: true, count: existing ? Math.max(0, existing.getLastRow() - 1) : 0 });
+    }
     let sheet = ss.getSheetByName(tab);
     if (!sheet) {
       sheet = ss.insertSheet(tab);
@@ -46,6 +51,9 @@ function doPost(e) {
     }
     const email = String(data.email || "").trim().toLowerCase();
     const last = sheet.getLastRow();
+    // Cercle complet : refusé ici, sous verrou, pour ne jamais dépasser le nombre de places.
+    const capacity = Number(data.capacity) || 0;
+    if (capacity > 0 && last - 1 >= capacity) return reply({ ok: false, code: "full" });
     if (last > 1) {
       const emails = sheet.getRange(2, COL.email, last - 1, 1).getValues().map((r) => String(r[0]).toLowerCase());
       if (emails.indexOf(email) !== -1) return reply({ ok: false, code: "duplicate" });
@@ -55,7 +63,8 @@ function doPost(e) {
       clean(data.firstName),
       clean(data.lastName),
       clean(email),
-      clean(data.phone),
+      // L'apostrophe force le texte : sinon Google Sheets retire le 0 de « 06… ».
+      "'" + String(data.phone || "").replace(/[^\d+]/g, ""),
       clean(data.motivation),
       clean(data.questions),
       "",

@@ -37,6 +37,7 @@
     "en": {
       "title": "[TEST] Fake circle to test the form",
       "description": "Fake circle, hidden from the site, only used to test the registration form. It will not take place."
-    }
+    },
+    "capacity": 3
   }
 ]

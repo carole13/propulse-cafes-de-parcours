@@ -103,9 +103,11 @@ async function requestFileCircleSeat(data: RegistrationInput): Promise<Result> {
   if (new Date(circle.start_at).getTime() < Date.now()) {
     return { ok: false, code: "past", error: "Ce cercle a déjà eu lieu." };
   }
-  const { appendToSheet } = await import("./sheets.server");
+  const { appendToSheet, forgetCount } = await import("./sheets.server");
+  const tab = sheetTabName(circle);
   const saved = await appendToSheet({
-    tab: sheetTabName(circle),
+    tab,
+    ...(circle.capacity ? { capacity: circle.capacity } : {}),
     eventTitle: circle.title,
     firstName: data.firstName,
     lastName: data.lastName,
@@ -115,10 +117,15 @@ async function requestFileCircleSeat(data: RegistrationInput): Promise<Result> {
     questions: data.questions,
   });
   if (!saved.ok) {
-    return saved.code === "duplicate"
-      ? { ok: false, code: "duplicate", error: "Tu as déjà demandé ta place pour ce cercle avec cette adresse email." }
-      : { ok: false, code: "error", error: "Oups, ta demande n'a pas pu être enregistrée. Réessaie dans un instant." };
+    if (saved.code === "duplicate") {
+      return { ok: false, code: "duplicate", error: "Tu as déjà demandé ta place pour ce cercle avec cette adresse email." };
+    }
+    if (saved.code === "full") {
+      return { ok: false, code: "full", error: "Ce cercle est complet. Le prochain sera annoncé sur notre Instagram." };
+    }
+    return { ok: false, code: "error", error: "Oups, ta demande n'a pas pu être enregistrée. Réessaie dans un instant." };
   }
+  forgetCount(tab);
   const { notifyTeam } = await import("./notify.server");
   await notifyTeam({
     subject: `Demande de place : ${data.firstName} ${data.lastName} (${circle.title})`,

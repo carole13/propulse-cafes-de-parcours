@@ -136,10 +136,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "preconnect", href: "https://fonts.googleapis.com" },
         { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
         {
-          // Montserrat (remplace Proxima Nova) + Noto Serif avec son axe de largeur,
-          // pour retrouver le « Noto Serif Condensed » de la charte.
+          // Montserrat (remplace Proxima Nova) + Noto Serif italique en largeur 80 et graisse 500 :
+          // le seul style utilisé (classe `emph`, « Noto Serif Condensed » de la charte).
+          // Demander une seule variante au lieu de toute la plage divise le nombre de polices
+          // à télécharger par plus de deux.
           rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Noto+Serif:ital,wdth,wght@1,62.5..100,400..600&display=swap",
+          href: "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Noto+Serif:ital,wdth,wght@1,80,500&display=swap",
         },
         { rel: "stylesheet", href: appCss },
         { rel: "icon", href: "/favicon.png", type: "image/png" },

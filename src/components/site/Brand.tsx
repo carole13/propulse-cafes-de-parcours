@@ -1,12 +1,16 @@
 /** Brand primitives: logo, serif emphasis, decorative symbols, badges. */
 import type { ReactNode } from "react";
-import logoYellow from "@/assets/logo-yellow.png.asset.json";
-import logoBlue from "@/assets/logo-blue.png.asset.json";
 import { cn } from "@/lib/utils";
 
+/**
+ * Logo réduit à 240 px de large (public/logo-*.png, environ 18 Ko au lieu de 63 Ko) :
+ * il ne s'affiche jamais à plus de 80 px, donc reste net même sur écran Retina.
+ */
 export function Logo({ variant = "yellow", className }: { variant?: "yellow" | "blue"; className?: string }) {
-  const src = variant === "yellow" ? logoYellow.url : logoBlue.url;
-  return <img src={src} alt="Pro'pulse" width={955} height={769} className={cn("h-10 w-auto", className)} />;
+  const src = variant === "yellow" ? "/logo-yellow.png" : "/logo-blue.png";
+  return (
+    <img src={src} alt="Pro'pulse" width={240} height={193} decoding="async" className={cn("h-10 w-auto", className)} />
+  );
 }
 
 /** Italic Noto Serif word inside a title. */

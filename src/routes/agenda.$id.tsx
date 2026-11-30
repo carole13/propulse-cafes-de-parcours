@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft, Calendar, Clock, Lock, MapPin, Users } from "lucide-react";
-import { circleQuery } from "@/lib/queries";
+import { circleQuery, seatsLeftQuery } from "@/lib/queries";
 import { capitalize, formatDay, formatTime } from "@/lib/format";
 import { INSTAGRAM_URL } from "@/lib/brand";
 import { defineCopy, pick, useCopy, useLang } from "@/lib/i18n";
@@ -102,6 +102,7 @@ const COPY = defineCopy({
     onRequest: "Places limitées, sur demande",
     full: "Complet",
     seats: (n: number) => `${n} place${n > 1 ? "s" : ""} restante${n > 1 ? "s" : ""}`,
+    capacity: (n: number) => `${n} place${n > 1 ? "s" : ""} au total`,
     request: "Demander une place",
     register: "Je m'inscris",
     past: "Ce cercle a déjà eu lieu. Rendez-vous au prochain !",
@@ -127,6 +128,7 @@ const COPY = defineCopy({
     onRequest: "Limited seats, on request",
     full: "Full",
     seats: (n: number) => `${n} seat${n > 1 ? "s" : ""} left`,
+    capacity: (n: number) => `${n} seat${n > 1 ? "s" : ""} in total`,
     request: "Request a seat",
     register: "Register",
     past: "This circle has already taken place. See you at the next one!",
@@ -158,8 +160,12 @@ function CirclePage() {
   const { id } = Route.useParams();
   const { data } = useSuspenseQuery(circleQuery(id));
   const [forcedFull, setForcedFull] = useState(false);
+  // Cercle du fichier avec un nombre de places : compteur lu dans le Google Sheet, après l'affichage.
+  const countSeats = Boolean(data?.event.capacity) && data?.event.registration === "sheet" && !data?.isPast;
+  const { data: seatsLeft } = useQuery({ ...seatsLeftQuery(id), enabled: countSeats });
   if (!data) return null;
-  const { remaining, isPast } = data;
+  const { isPast } = data;
+  const remaining = data.remaining ?? (countSeats ? (seatsLeft ?? null) : null);
   const event = localizeEvent(data.event, lang);
   const isFull = forcedFull || remaining === 0;
 
@@ -249,11 +255,18 @@ function CirclePage() {
                 {t.onRequest}
               </li>
             )}
-            {remaining !== null && (
-              <li className="flex gap-3">
+            {remaining !== null ? (
+              <li className="flex gap-3" aria-live="polite">
                 <Users className="size-5 shrink-0" aria-hidden="true" />
                 {isFull ? t.full : t.seats(remaining)}
               </li>
+            ) : (
+              event.capacity && (
+                <li className="flex gap-3">
+                  <Users className="size-5 shrink-0" aria-hidden="true" />
+                  {t.capacity(event.capacity)}
+                </li>
+              )
             )}
           </ul>
         </aside>
@@ -287,7 +300,7 @@ function CirclePage() {
                 <p className="mb-8 text-lg text-brand-ink">
                   {t.sheetIntro.before} <strong>{t.sheetIntro.strong}</strong> {t.sheetIntro.after}
                 </p>
-                <RegistrationForm eventId={event.id} onRequest />
+                <RegistrationForm eventId={event.id} onRequest onFull={() => setForcedFull(true)} />
               </>
             ) : (
               <RegistrationForm eventId={event.id} onFull={() => setForcedFull(true)} />

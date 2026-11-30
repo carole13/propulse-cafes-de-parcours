@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getArticle, getCircle, getNextCircle, listArticles, listUpcomingEvents } from "./content.functions";
+import { getArticle, getCircle, getNextCircle, getSeatsLeft, listArticles, listUpcomingEvents } from "./content.functions";
 import { getInstagramPosts } from "./instagram.functions";
 
 export const upcomingEventsQuery = queryOptions({ queryKey: ["events", "upcoming"], queryFn: () => listUpcomingEvents() });
@@ -16,3 +16,11 @@ export const instagramQuery = queryOptions({
   queryFn: () => getInstagramPosts(),
   staleTime: 60 * 60 * 1000,
 });
+
+/** Places restantes d'un cercle du fichier (Google Sheet), rafraîchies toutes les 30 secondes. */
+export const seatsLeftQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["events", "seats", id],
+    queryFn: () => getSeatsLeft({ data: { id } }),
+    staleTime: 30_000,
+  });
