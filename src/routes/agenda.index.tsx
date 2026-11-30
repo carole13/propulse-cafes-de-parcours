@@ -22,8 +22,8 @@ export const Route = createFileRoute("/agenda/")({
     const title = pick(lang, "Agenda | Pro'pulse", "Events | Pro'pulse");
     const description = pick(
       lang,
-      "Les prochains cercles Pro'pulse et les forums, salons et conférences à ne pas rater.",
-      "Upcoming Pro'pulse circles and the job fairs, forums and talks worth attending.",
+      "Agenda étudiant à Paris : les prochains cercles Pro'pulse (rencontres avec des professionnels) et une sélection de forums, salons et conférences pour t'orienter.",
+      "Student events in Paris: upcoming Pro'pulse circles (meetups with professionals) and a selection of job fairs, forums and talks to help you choose your path.",
     );
     return {
       meta: [

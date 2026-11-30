@@ -16,8 +16,8 @@ export const Route = createFileRoute("/a-propos")({
     const title = pick(lang, "À propos | Pro'pulse", "About | Pro'pulse");
     const description = pick(
       lang,
-      "Pro'pulse, une démarche d'étudiants pour des étudiants : des cercles informels pour parler du monde pro, sans évaluation ni compétition.",
-      "Pro'pulse is run by students, for students: informal circles to talk about the working world, with no evaluation and no competition.",
+      "Pro'pulse, un projet d'étudiants pour les étudiants : des rencontres informelles avec des professionnels à Paris pour découvrir des métiers et parler orientation, sans évaluation ni compétition.",
+      "Pro'pulse is run by students, for students: informal meetups with professionals in Paris to discover jobs and talk about career choices, with no evaluation and no competition.",
     );
     return {
       meta: [
