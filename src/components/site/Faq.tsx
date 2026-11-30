@@ -23,7 +23,7 @@ export const FAQ = defineCopy<{ eyebrow: string; title: string; items: FaqItem[]
       },
       {
         q: "Qui peut participer ? Faut-il être étudiant à Assas ?",
-        a: "Pro'pulse est un projet d'étudiants pour les étudiants. Il est né dans le Master UNIC (communication) de l'Université Paris-Panthéon-Assas, mais les cercles s'adressent aux étudiants de toutes les écoles et universités : il suffit d'une adresse e-mail étudiante pour demander sa place.",
+        a: "Pro'pulse est un projet d'étudiants pour les étudiants. Il est né dans le Master UNIC (communication) de l'Université Paris-Panthéon-Assas, et les cercles sont ouverts aux étudiants de toutes les écoles et universités, avec une priorité pour les étudiants d'Assas quand les places manquent. Il suffit d'une adresse e-mail étudiante pour demander sa place.",
       },
       {
         q: "Comment s'inscrire à un cercle ?",
@@ -57,7 +57,7 @@ export const FAQ = defineCopy<{ eyebrow: string; title: string; items: FaqItem[]
       },
       {
         q: "Who can join? Do I need to study at Assas?",
-        a: "Pro'pulse is run by students, for students. It started in the UNIC Master's programme (communication) at Université Paris-Panthéon-Assas, but circles are open to students from every school and university: a student email address is all you need to request a seat.",
+        a: "Pro'pulse is run by students, for students. It started in the UNIC Master's programme (communication) at Université Paris-Panthéon-Assas, and circles are open to students from every school and university, with priority for Assas students when seats are short. A student email address is all you need to request a seat.",
       },
       {
         q: "How do I sign up for a circle?",

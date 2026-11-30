@@ -174,6 +174,7 @@ La documentation détaillée est dans `src/data/README.md`.
   - interviews en fichiers Markdown sur GitHub ;
   - vrai nom de domaine. Ce n'est possible qu'avec un plan Lovable payant, ou une migration vers Vercel/Netlify avec sa propre base Supabase.
 - **Décisions de l'équipe à respecter** :
+  - cercles ouverts aux étudiants de toutes les écoles, **priorité aux étudiants d'Assas** (décision du 30/11) ;
   - aucune promesse aux pros sur la validation des contenus ;
   - direction de la publication = « L'équipe Pro'pulse » ;
   - données conservées 12 mois.
