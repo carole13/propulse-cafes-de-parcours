@@ -137,8 +137,15 @@ function githubError(e: unknown): AdminResult {
   if (status === 409 || status === 422) {
     return { ok: false, error: "Le fichier a changé entre-temps. Recharge la page et réessaie." };
   }
-  if (status === 401 || status === 403 || status === 404) {
-    return { ok: false, error: "GitHub refuse l'accès : vérifie le secret GITHUB_TOKEN (Contents en lecture et écriture)." };
+  // Message précis selon la réponse de GitHub, pour savoir quoi corriger dans le jeton.
+  if (status === 401) {
+    return { ok: false, error: "GitHub refuse le jeton (401) : GITHUB_TOKEN est faux, expiré ou mal copié. Recrée-le et recolle-le dans Lovable, puis Publier." };
+  }
+  if (status === 403) {
+    return { ok: false, error: "GitHub refuse l'écriture (403) : dans le jeton, Contents doit être sur « Read and write » (pas « Read-only »)." };
+  }
+  if (status === 404) {
+    return { ok: false, error: "GitHub ne trouve pas le dépôt (404) : dans le jeton, Repository access doit inclure propulse-cafes-de-parcours." };
   }
   return { ok: false, error: "Enregistrement impossible pour le moment. Réessaie dans un instant." };
 }
