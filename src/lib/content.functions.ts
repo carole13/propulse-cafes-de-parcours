@@ -53,6 +53,8 @@ export type EventRow = {
   registration?: "form" | "message" | "sheet";
   /** Version anglaise facultative des textes (fichiers de src/data). Voir src/lib/localize.ts. */
   en?: EventTranslation;
+  /** Cercle masqué (test) : page accessible par son adresse, mais absente des listes et de Google. */
+  hidden?: boolean;
 };
 export type EventTranslation = {
   [K in "title" | "description" | "location" | "sector" | "speaker_role" | "speaker_bio"]?: string | undefined;

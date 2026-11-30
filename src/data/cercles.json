@@ -21,5 +21,22 @@
       "speaker_role": "Senior Consultant at Wavestone",
       "speaker_bio": "Senior consultant at Wavestone, a consulting firm, and a former student of Université Paris-Panthéon-Assas."
     }
+  },
+  {
+    "id": "test-formulaire",
+    "title": "[TEST] Cercle fictif pour tester le formulaire",
+    "description": "Cercle fictif, masqué du site, qui sert uniquement à tester le formulaire d'inscription. Il n'aura pas lieu.\n\nÀ retirer (ou laisser masqué) une fois les tests terminés.",
+    "start_at": "2027-06-30T18:30:00+02:00",
+    "location": "Paris (test)",
+    "sector": "Test",
+    "speaker": {
+      "name": "Intervenant·e fictif·ve",
+      "role": "Test"
+    },
+    "masque": true,
+    "en": {
+      "title": "[TEST] Fake circle to test the form",
+      "description": "Fake circle, hidden from the site, only used to test the registration form. It will not take place."
+    }
   }
 ]

@@ -24,6 +24,7 @@ export const Route = createFileRoute("/agenda/$id")({
       description: e.description,
       image: e.image_url,
       start_at: e.start_at,
+      hidden: e.hidden === true,
       location: e.location,
       speaker_name: e.speaker_name,
       speaker_role: e.speaker_role,
@@ -58,6 +59,10 @@ export const Route = createFileRoute("/agenda/$id")({
         { property: "og:image", content: loaderData.image },
         { name: "twitter:image", content: loaderData.image },
       );
+    }
+    // Cercle de test : jamais indexé par Google, sans données structurées.
+    if (loaderData.hidden) {
+      return { meta: [...meta, { name: "robots", content: "noindex, nofollow" }] };
     }
     return {
       meta,
