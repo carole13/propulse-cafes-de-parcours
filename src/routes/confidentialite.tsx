@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CONTACT_EMAIL, PROJECT_FRAME, PROJECT_FRAME_EN } from "@/lib/brand";
 import { pick, useLang } from "@/lib/i18n";
+import { canonical } from "@/lib/seo";
 
 export const Route = createFileRoute("/confidentialite")({
   head: ({ match }) => {
@@ -23,7 +24,9 @@ export const Route = createFileRoute("/confidentialite")({
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary" },
+        canonical("/confidentialite").meta,
       ],
+      links: [canonical("/confidentialite").link],
     };
   },
   component: Privacy,

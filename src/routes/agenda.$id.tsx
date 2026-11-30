@@ -10,6 +10,7 @@ import { localizeEvent } from "@/lib/localize";
 import { Badge } from "@/components/site/Brand";
 import { RegistrationForm } from "@/components/site/RegistrationForm";
 import { RequestSeat } from "@/components/site/RequestSeat";
+import { canonical, circleJsonLd, jsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/agenda/$id")({
   loader: async ({ context, params }) => {
@@ -17,9 +18,18 @@ export const Route = createFileRoute("/agenda/$id")({
     const data = await context.queryClient.ensureQueryData(circleQuery(params.id));
     if (!data) throw notFound();
     const e = localizeEvent(data.event, context.lang);
-    return { title: e.title, description: e.description, image: e.image_url };
+    return {
+      title: e.title,
+      description: e.description,
+      image: e.image_url,
+      start_at: e.start_at,
+      location: e.location,
+      speaker_name: e.speaker_name,
+      speaker_role: e.speaker_role,
+      speaker_photo: e.speaker_photo_url ?? null,
+    };
   },
-  head: ({ loaderData, match }) => {
+  head: ({ loaderData, match, params }) => {
     const lang = match.context.lang;
     if (!loaderData) {
       return {
@@ -40,6 +50,7 @@ export const Route = createFileRoute("/agenda/$id")({
       { property: "og:description", content: desc },
       { property: "og:type", content: "event" },
       { name: "twitter:card", content: "summary_large_image" },
+      canonical(`/agenda/${params.id}`).meta,
     ];
     if (loaderData.image?.startsWith("https://")) {
       meta.push(
@@ -47,7 +58,25 @@ export const Route = createFileRoute("/agenda/$id")({
         { name: "twitter:image", content: loaderData.image },
       );
     }
-    return { meta };
+    return {
+      meta,
+      links: [canonical(`/agenda/${params.id}`).link],
+      // Données structurées « Event » : permettent à Google d'afficher le cercle comme un événement.
+      scripts: [
+        jsonLd(
+          circleJsonLd({
+            path: `/agenda/${params.id}`,
+            title: loaderData.title,
+            description: loaderData.description,
+            start_at: loaderData.start_at,
+            location: loaderData.location,
+            speaker_name: loaderData.speaker_name,
+            speaker_role: loaderData.speaker_role,
+            image: loaderData.image ?? loaderData.speaker_photo,
+          }),
+        ),
+      ],
+    };
   },
   notFoundComponent: NotFound,
   component: CirclePage,

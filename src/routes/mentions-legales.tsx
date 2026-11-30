@@ -7,6 +7,7 @@ import {
   SITE_URL,
 } from "@/lib/brand";
 import { pick, useLang } from "@/lib/i18n";
+import { canonical } from "@/lib/seo";
 
 export const Route = createFileRoute("/mentions-legales")({
   head: ({ match }) => {
@@ -25,7 +26,9 @@ export const Route = createFileRoute("/mentions-legales")({
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary" },
+        canonical("/mentions-legales").meta,
       ],
+      links: [canonical("/mentions-legales").link],
     };
   },
   component: LegalNotice,

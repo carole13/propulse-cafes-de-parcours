@@ -142,10 +142,13 @@ La documentation détaillée est dans `src/data/README.md`.
   - L'accueil affiche donc « Le prochain cercle sera bientôt annoncé » tant qu'aucun nouveau cercle n'est ajouté dans `cercles.json`.
   - Le cercle passé peut rester dans le fichier : il n'est plus affiché.
 - **Plusieurs événements de la veille sont passés.** Une nouvelle veille (décembre et janvier) serait utile.
+- **Référencement (fait le 30/11)** : `public/sitemap.xml` (à compléter à chaque nouveau cercle, un test le vérifie),
+  `Sitemap:` dans `robots.txt`, `public/llms.txt`, adresse canonique sur chaque page et données structurées
+  (Organization sur tout le site, Event sur la page d'un cercle) via `src/lib/seo.ts`.
+  - Limite : la version anglaise dépend d'un cookie, à la même adresse. Google n'indexe donc que le français.
 - **Pistes évoquées, non faites** :
   - code de confirmation par e-mail à l'inscription ;
   - bouton « Ajouter à mon agenda » (.ics) ;
-  - plan du site (sitemap), `llms.txt` et données structurées pour le référencement ;
   - inscription sur Google Search Console et Bing Webmaster Tools ;
   - interviews en fichiers Markdown sur GitHub ;
   - vrai nom de domaine. Ce n'est possible qu'avec un plan Lovable payant, ou une migration vers Vercel/Netlify avec sa propre base Supabase.
