@@ -48,3 +48,18 @@ export function sitemapRemove(xml: string, path: string): string {
     .filter((l) => !l.includes(`<loc>${SITEMAP_BASE}${path}</loc>`))
     .join("\n");
 }
+
+/**
+ * Modification : garde l'identifiant (donc l'adresse de la page) et les réglages absents du
+ * formulaire (cercle masqué, mode d'inscription, image, photo déjà en ligne).
+ */
+export function mergeEdit(old: Record<string, unknown>, next: Record<string, unknown>, id: string) {
+  const kept = Object.fromEntries(
+    ["masque", "inscription", "image"].filter((k) => k in old).map((k) => [k, old[k]]),
+  );
+  const merged: Record<string, unknown> = { ...kept, ...next, id };
+  const oldSpeaker = old["speaker"] as { photo?: string } | undefined;
+  const newSpeaker = merged["speaker"] as { photo?: string } | undefined;
+  if (oldSpeaker?.photo && newSpeaker && !newSpeaker.photo) merged["speaker"] = { ...newSpeaker, photo: oldSpeaker.photo };
+  return merged;
+}

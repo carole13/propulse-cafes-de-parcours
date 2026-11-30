@@ -10,7 +10,7 @@ import { z } from "zod";
 import { circleSchema } from "./circles-file";
 import { externalEventSchema } from "./external-events";
 import { newsSchema, parseVideoUrl } from "./actualites";
-import { parisIso, sitemapAdd, sitemapRemove, slugify, uniqueId } from "./admin-utils";
+import { mergeEdit, parisIso, sitemapAdd, sitemapRemove, slugify, uniqueId } from "./admin-utils";
 
 const FILES = {
   cercles: "src/data/cercles.json",
@@ -70,7 +70,8 @@ export const adminLogout = createServerFn({ method: "POST" }).handler(async () =
 
 /* ---------------------------------------------------------------- Lecture */
 
-type Listed = { id: string; title: string; date: string };
+/** `raw` : l'entrée complète (JSON), pour préremplir le formulaire « Modifier ». */
+type Listed = { id: string; title: string; date: string; raw: string };
 export type AdminState =
   | { loggedIn: false; configured: boolean }
   | {
@@ -95,6 +96,7 @@ const toListed = (kind: Kind, e: Record<string, unknown>): Listed => ({
   id: String(e["id"]),
   title: String(e["title"]),
   date: String(kind === "actualites" ? e["date"] : e["start_at"]),
+  raw: JSON.stringify(e),
 });
 
 export const getAdminState = createServerFn({ method: "GET" }).handler(async (): Promise<AdminState> => {
@@ -149,20 +151,30 @@ async function appendEntry(
   validate: (entry: Record<string, unknown>) => { success: boolean; error?: z.ZodError },
   label: string,
   sitemapPath?: (id: string) => string,
+  /** Identifiant de l'élément à modifier ; absent = ajout. */
+  editId?: string,
 ): Promise<AdminResult> {
   const { githubConfigured, writeFile, readFile } = await import("./github.server");
   if (!githubConfigured()) return { ok: false, error: "Secret GITHUB_TOKEN manquant dans Lovable." };
   try {
     const { list, sha } = await readJson(kind);
-    const entry = build(list.map((e) => String(e["id"])));
+    let entry = build(list.map((e) => String(e["id"])).filter((id) => id !== editId));
+    const index = editId ? list.findIndex((e) => e["id"] === editId) : -1;
+    if (editId) {
+      if (index < 0) return { ok: false, error: "Élément introuvable (retiré entre-temps ?)." };
+      entry = mergeEdit(list[index] ?? {}, entry, editId);
+    }
     const check = validate(entry);
     if (!check.success) {
       return { ok: false, error: `Donnée refusée : ${check.error?.issues.map((i) => i.message).join(", ")}` };
     }
-    list.push(entry);
+    if (editId) list[index] = entry;
+    else list.push(entry);
     list.sort((a, b) => String(a["start_at"] ?? a["date"]).localeCompare(String(b["start_at"] ?? b["date"])));
-    await writeFile(FILES[kind], `${JSON.stringify(list, null, 2)}\n`, `Espace équipe : ajoute ${label}`, sha);
-    if (sitemapPath) {
+    const verb = editId ? "modifie" : "ajoute";
+    await writeFile(FILES[kind], `${JSON.stringify(list, null, 2)}\n`, `Espace équipe : ${verb} ${label}`, sha);
+    // L'adresse d'un cercle ne change pas quand on le modifie : le plan du site ne bouge pas.
+    if (sitemapPath && !editId) {
       const map = await readFile(FILES.sitemap);
       if (map) {
         await writeFile(FILES.sitemap, sitemapAdd(map.text, sitemapPath(String(entry["id"]))),
@@ -175,11 +187,14 @@ async function appendEntry(
   }
 }
 
+const editId = z.string().regex(/^[a-z0-9-]+$/).optional();
+
 const opt = z.string().trim().max(2000).optional().transform((v) => (v ? v : undefined));
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "date invalide");
 const time = z.string().regex(/^\d{2}:\d{2}$/, "heure invalide");
 
 const circleInput = z.object({
+  editId,
   title: z.string().trim().min(1, "titre requis").max(150),
   date,
   time,
@@ -241,10 +256,12 @@ export const adminAddCircle = createServerFn({ method: "POST" })
       (e) => circleSchema.safeParse(e),
       `le cercle « ${data.title} »`,
       (id) => `/agenda/cercle-${id}`,
+      data.editId,
     );
   });
 
 const videoInput = z.object({
+  editId,
   title: z.string().trim().min(1, "titre requis").max(150),
   date,
   video: z.string().trim().refine((v) => parseVideoUrl(v) !== null, "adresse YouTube, Instagram ou TikTok non reconnue"),
@@ -274,10 +291,13 @@ export const adminAddVideo = createServerFn({ method: "POST" })
       }),
       (e) => newsSchema.safeParse(e),
       `la vidéo « ${data.title} »`,
+      undefined,
+      data.editId,
     );
   });
 
 const eventInput = z.object({
+  editId,
   title: z.string().trim().min(1, "titre requis").max(150),
   date,
   time,
@@ -318,6 +338,8 @@ export const adminAddEvent = createServerFn({ method: "POST" })
       }),
       (e) => externalEventSchema.safeParse(e),
       `l'événement « ${data.title} »`,
+      undefined,
+      data.editId,
     );
   });
 
