@@ -77,8 +77,8 @@ function Privacy() {
             <ul>
               <li>Lovable (hosting of the website and database);</li>
               <li>
-                Google (Google Sheets: seat requests for circles are stored in a spreadsheet that
-                only the Pro'pulse team can open);
+                Google (Google Sheets: seat requests for circles and messages from professionals are
+                stored in a spreadsheet that only the Pro'pulse team can open);
               </li>
               <li>Cloudflare Turnstile (anti-bot protection on forms: IP address, browser);</li>
               <li>
@@ -133,8 +133,8 @@ function Privacy() {
             <ul>
               <li>Lovable (hébergement du site et de la base de données) ;</li>
               <li>
-                Google (Google Sheets : les demandes de place aux cercles sont rangées dans un
-                tableur que seule l'équipe Pro'pulse peut ouvrir) ;
+                Google (Google Sheets : les demandes de place aux cercles et les messages des pros
+                sont rangés dans un tableur que seule l'équipe Pro'pulse peut ouvrir) ;
               </li>
               <li>
                 Cloudflare Turnstile (protection anti-robot des formulaires : adresse IP,

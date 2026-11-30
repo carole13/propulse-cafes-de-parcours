@@ -20,9 +20,22 @@ export type SheetRow = {
   questions: string;
 };
 
+/** Message du formulaire « Vous êtes pro ? » : rangé dans l'onglet « Messages des pros ». */
+export type ContactRow = {
+  kind: "contact";
+  name: string;
+  email: string;
+  companyRole: string;
+  message: string;
+};
+
 export type SheetResult = { ok: true } | { ok: false; code: "duplicate" | "error" };
 
-export async function appendToSheet(row: SheetRow): Promise<SheetResult> {
+/** Le Google Sheet est-il branché (les deux secrets sont remplis) ? */
+export const sheetConfigured = () =>
+  Boolean(process.env["GOOGLE_SHEET_WEBHOOK_URL"] && process.env["GOOGLE_SHEET_SECRET"]);
+
+export async function appendToSheet(row: SheetRow | ContactRow): Promise<SheetResult> {
   const url = process.env["GOOGLE_SHEET_WEBHOOK_URL"];
   const secret = process.env["GOOGLE_SHEET_SECRET"];
   if (!url || !secret) {

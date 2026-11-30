@@ -1,6 +1,7 @@
 /**
  * Pro'pulse : reçoit les demandes de place envoyées par le site et les range dans ce tableur,
- * un onglet par cercle (créé automatiquement au premier inscrit).
+ * un onglet par cercle (créé automatiquement au premier inscrit), ainsi que les messages du
+ * formulaire « Vous êtes pro ? » (onglet « Messages des pros »).
  * Ajoute aussi un menu « Pro'pulse » pour envoyer un e-mail de rappel aux inscrits, depuis Gmail.
  *
  * Installation : voir outils/google-sheets/README.md dans le dépôt GitHub.
@@ -31,8 +32,9 @@ function doPost(e) {
     if (SECRET.indexOf("REMPLACER") === 0 || data.secret !== SECRET) {
       return reply({ ok: false, code: "forbidden" });
     }
-    const tab = String(data.tab || "Sans titre").slice(0, 100);
     const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (data.kind === "contact") return ajouterMessagePro_(ss, data);
+    const tab = String(data.tab || "Sans titre").slice(0, 100);
     let sheet = ss.getSheetByName(tab);
     if (!sheet) {
       sheet = ss.insertSheet(tab);
@@ -66,6 +68,30 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Formulaire « Vous êtes pro ? » du site : un seul onglet pour tous les messages. */
+const CONTACT_TAB = "Messages des pros";
+const CONTACT_HEADERS = ["Date", "Nom", "E-mail", "Entreprise / poste", "Message", "Suivi (à remplir par l'équipe)"];
+
+function ajouterMessagePro_(ss, data) {
+  let sheet = ss.getSheetByName(CONTACT_TAB);
+  if (!sheet) {
+    sheet = ss.insertSheet(CONTACT_TAB, 0); // en premier, pour le voir tout de suite
+    sheet.appendRow(CONTACT_HEADERS);
+    sheet.getRange(1, 1, 1, CONTACT_HEADERS.length).setFontWeight("bold").setBackground("#FFFD82");
+    sheet.setFrozenRows(1);
+    sheet.setColumnWidth(5, 420);
+  }
+  sheet.appendRow([
+    new Date(),
+    clean(data.name),
+    clean(String(data.email || "").trim().toLowerCase()),
+    clean(data.companyRole),
+    clean(data.message),
+    "",
+  ]);
+  return reply({ ok: true });
 }
 
 /** Empêche une réponse commençant par = + - @ d'être lue comme une formule. */

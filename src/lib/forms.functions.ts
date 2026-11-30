@@ -145,16 +145,32 @@ export const sendContactMessage = createServerFn({ method: "POST" })
     if (!(await verifyTurnstile(data.turnstileToken))) {
       return { ok: false, code: "captcha", error: "La vérification anti-robot a échoué. Merci de réessayer." };
     }
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("contact_messages").insert({
-      name: data.name,
-      email: data.email,
-      company_role: data.companyRole,
-      message: data.message,
-    });
-    if (error) {
-      console.error("contact insert", error);
-      return { ok: false, code: "error", error: "Oups, le message n'a pas pu être envoyé. Réessayez dans un instant." };
+    // Le message est rangé dans le Google Sheet de l'équipe (onglet « Messages des pros »).
+    // Tant que le Sheet n'est pas branché, il reste enregistré dans la base Lovable, comme avant.
+    const sheets = await import("./sheets.server");
+    if (sheets.sheetConfigured()) {
+      const saved = await sheets.appendToSheet({
+        kind: "contact",
+        name: data.name,
+        email: data.email,
+        companyRole: data.companyRole,
+        message: data.message,
+      });
+      if (!saved.ok) {
+        return { ok: false, code: "error", error: "Oups, le message n'a pas pu être envoyé. Réessayez dans un instant." };
+      }
+    } else {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error } = await supabaseAdmin.from("contact_messages").insert({
+        name: data.name,
+        email: data.email,
+        company_role: data.companyRole,
+        message: data.message,
+      });
+      if (error) {
+        console.error("contact insert", error);
+        return { ok: false, code: "error", error: "Oups, le message n'a pas pu être envoyé. Réessayez dans un instant." };
+      }
     }
     const { notifyTeam } = await import("./notify.server");
     await notifyTeam({

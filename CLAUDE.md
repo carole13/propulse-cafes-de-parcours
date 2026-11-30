@@ -63,7 +63,7 @@ sans compétition.
 | `src/lib/i18n.ts` | Système de langue FR / EN |
 | `src/lib/content.functions.ts` | Lecture des événements et articles (base + fichiers de `src/data`) |
 | `src/lib/forms.functions.ts`, `validation.ts` | Inscriptions et contact (validation, Turnstile, codes d'erreur) |
-| `src/lib/sheets.server.ts` + `outils/google-sheets/` | Demandes de place aux cercles envoyées dans le Google Sheet de l'équipe (Apps Script) |
+| `src/lib/sheets.server.ts` + `outils/google-sheets/` | Demandes de place aux cercles et messages des pros envoyés dans le Google Sheet de l'équipe (Apps Script) |
 | `src/lib/notify.server.ts` | E-mail à l'équipe à chaque message ou inscription (Resend) |
 | `src/lib/instagram*.ts` | Fil Instagram (flux Behold, cache de 6 h côté serveur) |
 | `src/styles.css` | Couleurs, polices, rayons, animations |
@@ -154,6 +154,13 @@ La documentation détaillée est dans `src/data/README.md`.
   `Sitemap:` dans `robots.txt`, `public/llms.txt`, adresse canonique sur chaque page et données structurées
   (Organization sur tout le site, Event sur la page d'un cercle) via `src/lib/seo.ts`.
   - Limite : la version anglaise dépend d'un cookie, à la même adresse. Google n'indexe donc que le français.
+- **Décision (30/11) : hébergement futur = option « D »** : quitter Lovable pour un hébergeur gratuit
+  (Cloudflare) avec un nom de domaine à environ 10 € par an, quand le budget du domaine est trouvé.
+  - Préparation : le site ne dépend presque plus de la base Lovable (cercles, vidéos, événements en fichiers ;
+    inscriptions et messages des pros dans le Google Sheet).
+  - Le jour du déménagement : changer `SITE_URL` (brand.ts), `sitemap.xml`, `robots.txt`, `llms.txt`,
+    `SITEMAP_BASE` (admin-utils.ts), ajouter une redirection 301 de l'ancienne adresse `.lovable.app`,
+    et déclarer le changement d'adresse dans Google Search Console.
 - **Pistes évoquées, non faites** :
   - code de confirmation par e-mail à l'inscription ;
   - bouton « Ajouter à mon agenda » (.ics) ;

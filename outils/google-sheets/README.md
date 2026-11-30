@@ -1,7 +1,9 @@
-# Recevoir les demandes de place dans Google Sheets
+# Recevoir les demandes de place et les messages des pros dans Google Sheets
 
 Le formulaire d'une page de cercle envoie chaque demande dans le Google Sheet « réponse formulaire »,
 **un onglet par cercle**, créé tout seul au premier inscrit (ex. « 2026-12-15 Le conseil, vu de l'intérieur »).
+Les messages du formulaire « Vous êtes pro ? » (page À propos) arrivent dans l'onglet **« Messages des pros »**.
+Tant que le Google Sheet n'est pas branché, ces messages restent enregistrés dans la base Lovable, comme avant.
 Tout est gratuit. À faire **une seule fois** (environ 10 minutes).
 
 ## 1. Coller le script dans le tableur
@@ -60,6 +62,12 @@ secrets sont bien remplis et que le mot de passe est identique des deux côtés.
 Les e-mails partent **du compte Gmail propriétaire du tableur** (gratuit, limite d'environ 100 par jour
 pour un compte Gmail). Au premier envoi, Google redemande une autorisation (accès à Gmail) : c'est normal.
 La date d'envoi est notée dans la colonne « Dernier rappel envoyé ».
+
+## Script déjà installé avant le 30 novembre 2026 ?
+
+Pour recevoir aussi les messages des pros : recoller le contenu à jour de `inscriptions.gs` (en gardant
+**votre** ligne `const SECRET = …`), enregistrer, puis **Déployer → Gérer les déploiements → crayon →
+Version : Nouvelle version → Déployer**. L'adresse `/exec` ne change pas.
 
 ## À savoir
 
