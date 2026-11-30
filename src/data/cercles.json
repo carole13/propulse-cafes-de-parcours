@@ -23,6 +23,7 @@
     }
   },
   {
+    "masque": true,
     "id": "test-formulaire",
     "title": "[TEST] Cercle fictif pour tester le formulaire",
     "description": "Cercle fictif, masqué du site, qui sert uniquement à tester le formulaire d'inscription. Il n'aura pas lieu.\n\nÀ retirer (ou laisser masqué) une fois les tests terminés.",
@@ -33,11 +34,10 @@
       "name": "Intervenant·e fictif·ve",
       "role": "Test"
     },
-    "masque": true,
+    "capacity": 15,
     "en": {
       "title": "[TEST] Fake circle to test the form",
       "description": "Fake circle, hidden from the site, only used to test the registration form. It will not take place."
-    },
-    "capacity": 3
+    }
   }
 ]
