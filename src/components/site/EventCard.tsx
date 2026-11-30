@@ -7,6 +7,7 @@ import { localizeEvent } from "@/lib/localize";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Badge } from "./Brand";
+import { isOnRequest } from "@/lib/circles-file";
 
 const COPY = defineCopy({
   fr: {
@@ -78,7 +79,7 @@ export function EventCard({ event: raw }: { event: EventRow }) {
           </span>
         </p>
       )}
-      {isCircle && event.registration === "message" && (
+      {isCircle && isOnRequest(event) && (
         <p className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink">
           {t.onRequest}
         </p>

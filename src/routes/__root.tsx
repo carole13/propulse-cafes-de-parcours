@@ -22,6 +22,7 @@ import {
 import { defineCopy, pick, readLang, useCopy, useLang, type Lang } from "@/lib/i18n";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { jsonLd, SITE_JSON_LD } from "@/lib/seo";
 
 const COPY = defineCopy({
   fr: {
@@ -143,7 +144,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "stylesheet", href: appCss },
         { rel: "icon", href: "/favicon.png", type: "image/png" },
         { rel: "icon", href: "/favicon.ico", sizes: "any" },
+        { rel: "sitemap", type: "application/xml", href: "/sitemap.xml" },
       ],
+      // Fiche de l'organisation pour Google (nom, logo, Instagram, e-mail).
+      scripts: [jsonLd(SITE_JSON_LD)],
     };
   },
   shellComponent: RootShell,

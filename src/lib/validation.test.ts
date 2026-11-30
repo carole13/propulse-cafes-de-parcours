@@ -6,6 +6,7 @@ const base = {
   firstName: "Léa",
   lastName: "Martin",
   email: "lea.martin@etu.univ-paris.fr",
+  phone: "06 12 34 56 78",
   motivation: "J'aimerais découvrir ce secteur.",
   consent: true as const,
   turnstileToken: "tok",
@@ -36,5 +37,29 @@ describe("registration rules", () => {
 
   it("requires consent", () => {
     expect(registrationSchema.safeParse({ ...base, consent: false }).success).toBe(false);
+  });
+
+  it("accepts a circle from the file (cercle-…) and refuses other ids", () => {
+    expect(registrationSchema.safeParse({ ...base, eventId: "cercle-com-2026-12" }).success).toBe(true);
+    expect(registrationSchema.safeParse({ ...base, eventId: "../hack" }).success).toBe(false);
+  });
+
+  it.each(["x@me.com", "x@proton.me", "x@live.com", "X@GMAIL.COM"])("refuses personal address %s", (email) => {
+    expect(registrationSchema.safeParse({ ...base, email }).success).toBe(false);
+  });
+
+  it("accepts French and international phone numbers and normalises them", () => {
+    for (const phone of ["06 12 34 56 78", "07.12.34.56.78", "+33 6 12 34 56 78", "+44 7911 123456"]) {
+      const r = registrationSchema.safeParse({ ...base, phone });
+      expect(r.success).toBe(true);
+    }
+    const r = registrationSchema.safeParse({ ...base, phone: "06 12 34 56 78" });
+    if (r.success) expect(r.data.phone).toBe("0612345678");
+  });
+
+  it("refuses a missing or invalid phone number", () => {
+    for (const phone of ["", "1234", "06 12 34", "abcdefghij", "00 12 34 56 78"]) {
+      expect(registrationSchema.safeParse({ ...base, phone }).success).toBe(false);
+    }
   });
 });

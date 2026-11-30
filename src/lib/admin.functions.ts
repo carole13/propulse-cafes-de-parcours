@@ -1,0 +1,353 @@
+/**
+ * Fonctions serveur de l'espace équipe (/equipe). Chacune vérifie d'abord la session.
+ *
+ * Les ajouts sont validés avec les MÊMES règles que les fichiers de src/data (schémas exportés),
+ * puis enregistrés par un commit sur GitHub. Lovable reçoit le commit tout seul ; la mise en ligne
+ * se fait ensuite avec Publier → Publier les modifications.
+ */
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { circleSchema } from "./circles-file";
+import { externalEventSchema } from "./external-events";
+import { newsSchema, parseVideoUrl } from "./actualites";
+import { parisIso, sitemapAdd, sitemapRemove, slugify, uniqueId } from "./admin-utils";
+
+const FILES = {
+  cercles: "src/data/cercles.json",
+  actualites: "src/data/actualites.json",
+  evenements: "src/data/evenements-externes.json",
+  sitemap: "public/sitemap.xml",
+} as const;
+type Kind = "cercles" | "actualites" | "evenements";
+
+export type AdminResult = { ok: true; message: string } | { ok: false; error: string };
+
+const NOT_LOGGED: AdminResult = { ok: false, error: "Session expirée : reconnecte-toi." };
+
+async function requireLogin(): Promise<boolean> {
+  const { isLoggedIn } = await import("./admin-auth.server");
+  return isLoggedIn();
+}
+
+async function verifyTurnstile(token: string): Promise<boolean> {
+  const secret = process.env["TURNSTILE_SECRET_KEY"];
+  if (!secret) return false;
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: new URLSearchParams({ secret, response: token }),
+    });
+    return ((await res.json()) as { success?: boolean }).success === true;
+  } catch {
+    return false;
+  }
+}
+
+/* ---------------------------------------------------------------- Connexion */
+
+export const adminLogin = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ password: z.string().min(1).max(200), turnstileToken: z.string().min(1) }).parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    const auth = await import("./admin-auth.server");
+    if (!auth.adminConfigured()) {
+      return { ok: false, error: "L'espace équipe n'est pas encore activé (secret ADMIN_PASSWORD manquant dans Lovable)." };
+    }
+    if (!(await verifyTurnstile(data.turnstileToken))) {
+      return { ok: false, error: "La vérification anti-robot a échoué. Réessaie." };
+    }
+    if (!(await auth.checkPassword(data.password))) {
+      await new Promise((r) => setTimeout(r, 800)); // ralentit les essais en série
+      return { ok: false, error: "Mot de passe incorrect." };
+    }
+    await auth.openSession();
+    return { ok: true, message: "Connecté·e" };
+  });
+
+export const adminLogout = createServerFn({ method: "POST" }).handler(async () => {
+  const { closeSession } = await import("./admin-auth.server");
+  closeSession();
+  return { ok: true as const };
+});
+
+/* ---------------------------------------------------------------- Lecture */
+
+type Listed = { id: string; title: string; date: string };
+export type AdminState =
+  | { loggedIn: false; configured: boolean }
+  | {
+      loggedIn: true;
+      github: boolean;
+      sheetUrl: string | null;
+      /** Erreur de lecture GitHub (jeton invalide…) : les listes viennent alors du site publié. */
+      warning: string | null;
+      cercles: Listed[];
+      actualites: Listed[];
+      evenements: Listed[];
+    };
+
+async function readJson(kind: Kind): Promise<{ list: Record<string, unknown>[]; sha: string | undefined }> {
+  const { readFile } = await import("./github.server");
+  const file = await readFile(FILES[kind]);
+  const list = file ? (JSON.parse(file.text) as Record<string, unknown>[]) : [];
+  return { list: Array.isArray(list) ? list : [], sha: file?.sha };
+}
+
+const toListed = (kind: Kind, e: Record<string, unknown>): Listed => ({
+  id: String(e["id"]),
+  title: String(e["title"]),
+  date: String(kind === "actualites" ? e["date"] : e["start_at"]),
+});
+
+export const getAdminState = createServerFn({ method: "GET" }).handler(async (): Promise<AdminState> => {
+  const auth = await import("./admin-auth.server");
+  if (!(await auth.isLoggedIn())) return { loggedIn: false, configured: auth.adminConfigured() };
+  const { githubConfigured } = await import("./github.server");
+  const github = githubConfigured();
+  const lists = { cercles: [] as Listed[], actualites: [] as Listed[], evenements: [] as Listed[] };
+  let warning: string | null = null;
+  const kinds: Kind[] = ["cercles", "actualites", "evenements"];
+  if (github) {
+    try {
+      for (const k of kinds) lists[k] = (await readJson(k)).list.map((e) => toListed(k, e));
+    } catch {
+      warning = "Lecture GitHub impossible : vérifie le secret GITHUB_TOKEN dans Lovable.";
+    }
+  }
+  if (!github || warning) {
+    // Repli : contenu du site actuellement publié.
+    const [c, a, e] = await Promise.all([
+      import("@/data/cercles.json"),
+      import("@/data/actualites.json"),
+      import("@/data/evenements-externes.json"),
+    ]);
+    lists.cercles = (c.default as Record<string, unknown>[]).map((x) => toListed("cercles", x));
+    lists.actualites = (a.default as Record<string, unknown>[]).map((x) => toListed("actualites", x));
+    lists.evenements = (e.default as Record<string, unknown>[]).map((x) => toListed("evenements", x));
+  }
+  for (const k of kinds) lists[k].sort((x, y) => y.date.localeCompare(x.date));
+  return { loggedIn: true, github, sheetUrl: process.env["GOOGLE_SHEET_URL"] || null, warning, ...lists };
+});
+
+/* ---------------------------------------------------------------- Écriture */
+
+function githubError(e: unknown): AdminResult {
+  const status = (e as { status?: number }).status;
+  console.error("Espace équipe : GitHub", e);
+  if (status === 409 || status === 422) {
+    return { ok: false, error: "Le fichier a changé entre-temps. Recharge la page et réessaie." };
+  }
+  if (status === 401 || status === 403 || status === 404) {
+    return { ok: false, error: "GitHub refuse l'accès : vérifie le secret GITHUB_TOKEN (Contents en lecture et écriture)." };
+  }
+  return { ok: false, error: "Enregistrement impossible pour le moment. Réessaie dans un instant." };
+}
+
+const PUBLISH = "Enregistré. Dans Lovable : Publier → Publier les modifications pour le mettre en ligne.";
+
+async function appendEntry(
+  kind: Kind,
+  build: (takenIds: string[]) => Record<string, unknown>,
+  validate: (entry: Record<string, unknown>) => { success: boolean; error?: z.ZodError },
+  label: string,
+  sitemapPath?: (id: string) => string,
+): Promise<AdminResult> {
+  const { githubConfigured, writeFile, readFile } = await import("./github.server");
+  if (!githubConfigured()) return { ok: false, error: "Secret GITHUB_TOKEN manquant dans Lovable." };
+  try {
+    const { list, sha } = await readJson(kind);
+    const entry = build(list.map((e) => String(e["id"])));
+    const check = validate(entry);
+    if (!check.success) {
+      return { ok: false, error: `Donnée refusée : ${check.error?.issues.map((i) => i.message).join(", ")}` };
+    }
+    list.push(entry);
+    list.sort((a, b) => String(a["start_at"] ?? a["date"]).localeCompare(String(b["start_at"] ?? b["date"])));
+    await writeFile(FILES[kind], `${JSON.stringify(list, null, 2)}\n`, `Espace équipe : ajoute ${label}`, sha);
+    if (sitemapPath) {
+      const map = await readFile(FILES.sitemap);
+      if (map) {
+        await writeFile(FILES.sitemap, sitemapAdd(map.text, sitemapPath(String(entry["id"]))),
+          `Espace équipe : ajoute ${label} au plan du site`, map.sha);
+      }
+    }
+    return { ok: true, message: PUBLISH };
+  } catch (e) {
+    return githubError(e);
+  }
+}
+
+const opt = z.string().trim().max(2000).optional().transform((v) => (v ? v : undefined));
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "date invalide");
+const time = z.string().regex(/^\d{2}:\d{2}$/, "heure invalide");
+
+const circleInput = z.object({
+  title: z.string().trim().min(1, "titre requis").max(150),
+  date,
+  time,
+  location: z.string().trim().min(1, "lieu requis").max(200),
+  sector: opt,
+  description: z.string().trim().min(1, "description requise").max(3000),
+  capacity: z.coerce.number().int().positive().max(100).optional().catch(undefined),
+  speakerName: opt,
+  speakerRole: opt,
+  speakerBio: opt,
+  /** Photo envoyée en base64 (jpg, png ou webp, 1,5 Mo max). */
+  photo: z
+    .object({ base64: z.string().max(2_100_000), type: z.enum(["image/jpeg", "image/png", "image/webp"]) })
+    .optional(),
+  en: z.object({ title: opt, description: opt, location: opt, sector: opt, speaker_role: opt, speaker_bio: opt }),
+});
+
+export const adminAddCircle = createServerFn({ method: "POST" })
+  .inputValidator((d) => circleInput.parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!(await requireLogin())) return NOT_LOGGED;
+    let photoPath: string | undefined;
+    if (data.photo && data.speakerName) {
+      const { githubConfigured, writeFile } = await import("./github.server");
+      if (!githubConfigured()) return { ok: false, error: "Secret GITHUB_TOKEN manquant dans Lovable." };
+      const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[data.photo.type];
+      photoPath = `/intervenants/${slugify(data.speakerName)}-${data.date.slice(0, 7)}.${ext}`;
+      try {
+        const bytes = Uint8Array.from(atob(data.photo.base64), (c) => c.charCodeAt(0));
+        if (bytes.length > 1_500_000) return { ok: false, error: "Photo trop lourde (1,5 Mo maximum)." };
+        await writeFile(`public${photoPath}`, bytes, `Espace équipe : photo de ${data.speakerName}`);
+      } catch (e) {
+        return githubError(e);
+      }
+    }
+    const en = Object.fromEntries(Object.entries(data.en).filter(([, v]) => v));
+    return appendEntry(
+      "cercles",
+      (taken) => ({
+        id: uniqueId(`${slugify(data.title)}-${data.date.slice(0, 7)}`, taken),
+        title: data.title,
+        description: data.description,
+        start_at: parisIso(data.date, data.time),
+        location: data.location,
+        ...(data.sector ? { sector: data.sector } : {}),
+        ...(data.speakerName
+          ? {
+              speaker: {
+                name: data.speakerName,
+                ...(data.speakerRole ? { role: data.speakerRole } : {}),
+                ...(data.speakerBio ? { bio: data.speakerBio } : {}),
+                ...(photoPath ? { photo: photoPath } : {}),
+              },
+            }
+          : {}),
+        ...(data.capacity ? { capacity: data.capacity } : {}),
+        ...(Object.keys(en).length ? { en } : {}),
+      }),
+      (e) => circleSchema.safeParse(e),
+      `le cercle « ${data.title} »`,
+      (id) => `/agenda/cercle-${id}`,
+    );
+  });
+
+const videoInput = z.object({
+  title: z.string().trim().min(1, "titre requis").max(150),
+  date,
+  video: z.string().trim().refine((v) => parseVideoUrl(v) !== null, "adresse YouTube, Instagram ou TikTok non reconnue"),
+  description: opt,
+  speakerName: opt,
+  speakerRole: opt,
+  en: z.object({ title: opt, description: opt, speaker_role: opt }),
+});
+
+export const adminAddVideo = createServerFn({ method: "POST" })
+  .inputValidator((d) => videoInput.parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!(await requireLogin())) return NOT_LOGGED;
+    const en = Object.fromEntries(Object.entries(data.en).filter(([, v]) => v));
+    return appendEntry(
+      "actualites",
+      (taken) => ({
+        id: uniqueId(`${slugify(data.title)}-${data.date.slice(0, 7)}`, taken),
+        date: data.date,
+        title: data.title,
+        ...(data.description ? { description: data.description } : {}),
+        video: data.video,
+        ...(data.speakerName
+          ? { speaker: { name: data.speakerName, ...(data.speakerRole ? { role: data.speakerRole } : {}) } }
+          : {}),
+        ...(Object.keys(en).length ? { en } : {}),
+      }),
+      (e) => newsSchema.safeParse(e),
+      `la vidéo « ${data.title} »`,
+    );
+  });
+
+const eventInput = z.object({
+  title: z.string().trim().min(1, "titre requis").max(150),
+  date,
+  time,
+  location: z.string().trim().min(1, "lieu requis").max(200),
+  sector: opt,
+  description: z.string().trim().min(1, "description requise").max(1000),
+  external_url: z.string().trim().url("lien de l'événement invalide"),
+  price: opt,
+  why: opt,
+  source: z.string().trim().min(1, "source requise : la page officielle où la date a été vérifiée"),
+  en: z.object({
+    title: z.string().trim().min(1, "titre anglais requis"),
+    description: opt,
+    location: opt,
+    sector: opt,
+  }),
+});
+
+export const adminAddEvent = createServerFn({ method: "POST" })
+  .inputValidator((d) => eventInput.parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!(await requireLogin())) return NOT_LOGGED;
+    const en = Object.fromEntries(Object.entries(data.en).filter(([, v]) => v));
+    return appendEntry(
+      "evenements",
+      (taken) => ({
+        id: uniqueId(`${slugify(data.title)}-${data.date.slice(0, 7)}`, taken),
+        title: data.title,
+        description: data.description,
+        start_at: parisIso(data.date, data.time),
+        location: data.location,
+        ...(data.sector ? { sector: data.sector } : {}),
+        external_url: data.external_url,
+        ...(data.price ? { price: data.price } : {}),
+        ...(data.why ? { why: data.why } : {}),
+        source: data.source,
+        en,
+      }),
+      (e) => externalEventSchema.safeParse(e),
+      `l'événement « ${data.title} »`,
+    );
+  });
+
+/* ---------------------------------------------------------------- Suppression */
+
+export const adminRemove = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({ kind: z.enum(["cercles", "actualites", "evenements"]), id: z.string().regex(/^[a-z0-9-]+$/) }).parse(d),
+  )
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!(await requireLogin())) return NOT_LOGGED;
+    const { githubConfigured, writeFile, readFile } = await import("./github.server");
+    if (!githubConfigured()) return { ok: false, error: "Secret GITHUB_TOKEN manquant dans Lovable." };
+    try {
+      const { list, sha } = await readJson(data.kind);
+      const item = list.find((e) => e["id"] === data.id);
+      if (!item) return { ok: false, error: "Élément introuvable (déjà retiré ?)." };
+      const rest = list.filter((e) => e["id"] !== data.id);
+      await writeFile(FILES[data.kind], `${JSON.stringify(rest, null, 2)}\n`,
+        `Espace équipe : retire « ${String(item["title"])} »`, sha);
+      if (data.kind === "cercles") {
+        const map = await readFile(FILES.sitemap);
+        if (map) {
+          await writeFile(FILES.sitemap, sitemapRemove(map.text, `/agenda/cercle-${data.id}`),
+            `Espace équipe : retire « ${String(item["title"])} » du plan du site`, map.sha);
+        }
+      }
+      return { ok: true, message: PUBLISH };
+    } catch (e) {
+      return githubError(e);
+    }
+  });

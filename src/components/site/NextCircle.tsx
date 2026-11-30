@@ -8,6 +8,7 @@ import { defineCopy, useCopy, useLang } from "@/lib/i18n";
 import { localizeEvent } from "@/lib/localize";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "./Brand";
+import { isOnRequest } from "@/lib/circles-file";
 
 const COPY = defineCopy({
   fr: {
@@ -112,9 +113,9 @@ export function NextCircle({ event: raw }: { event: EventRow | null }) {
                 params={{ id: event.id }}
                 className={buttonVariants({ size: "lg" })}
               >
-                {event.registration === "message" ? t.request : t.register}
+                {isOnRequest(event) ? t.request : t.register}
               </Link>
-              <p className="text-sm">{event.registration === "message" ? t.small : t.open}</p>
+              <p className="text-sm">{isOnRequest(event) ? t.small : t.open}</p>
             </div>
           </div>
         </div>

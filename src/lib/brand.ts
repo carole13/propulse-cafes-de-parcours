@@ -51,3 +51,6 @@ export const ARTICLE_CATEGORIES_EN: Record<ArticleCategory, string> = {
   "parcours-atypique": "Unusual path",
   "vos-questions": "Your questions",
 };
+
+/** Dépôt GitHub du site (public). L'espace équipe y enregistre les ajouts de contenu. */
+export const GITHUB_REPO = "carole13/propulse-cafes-de-parcours";

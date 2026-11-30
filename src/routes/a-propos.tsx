@@ -6,6 +6,7 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { Team } from "@/components/site/Team";
 import { CONTACT_EMAIL, PROJECT_FRAME, PROJECT_FRAME_EN } from "@/lib/brand";
 import { defineCopy, pick, useCopy } from "@/lib/i18n";
+import { canonical } from "@/lib/seo";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
@@ -26,7 +27,9 @@ export const Route = createFileRoute("/a-propos")({
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
+        canonical("/a-propos").meta,
       ],
+      links: [canonical("/a-propos").link],
     };
   },
   component: About,

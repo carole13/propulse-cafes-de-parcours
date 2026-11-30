@@ -11,6 +11,7 @@ import { NextCircle } from "@/components/site/NextCircle";
 import { ArticleCard } from "@/components/site/ArticleCard";
 import { InstagramFeed } from "@/components/site/InstagramFeed";
 import { TopicRotator } from "@/components/site/TopicRotator";
+import { canonical } from "@/lib/seo";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
@@ -27,7 +28,9 @@ export const Route = createFileRoute("/")({
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
+        canonical("/").meta,
       ],
+      links: [canonical("/").link],
     };
   },
   loader: ({ context }) =>

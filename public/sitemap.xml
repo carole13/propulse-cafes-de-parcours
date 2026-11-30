@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Plan du site pour Google et Bing.
+  Quand un cercle est ajouté dans src/data/cercles.json, ajouter ici son adresse
+  (/agenda/cercle-<id>) : un test le vérifie. Si le site change de domaine,
+  remplacer https://propulse-students.lovable.app partout (et dans robots.txt).
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://propulse-students.lovable.app/</loc></url>
+  <url><loc>https://propulse-students.lovable.app/agenda</loc></url>
+  <url><loc>https://propulse-students.lovable.app/actualites</loc></url>
+  <url><loc>https://propulse-students.lovable.app/a-propos</loc></url>
+  <url><loc>https://propulse-students.lovable.app/agenda/cercle-conseil-isotta-marcelli-2026-11</loc></url>
+  <url><loc>https://propulse-students.lovable.app/mentions-legales</loc></url>
+  <url><loc>https://propulse-students.lovable.app/confidentialite</loc></url>
+</urlset>
