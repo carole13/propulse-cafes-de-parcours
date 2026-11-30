@@ -57,6 +57,8 @@ const MSG = {
     firstName: "Ton prénom est requis.",
     lastName: "Ton nom est requis.",
     email: "Ton email est requis.",
+    phone: "Ton numéro de téléphone est requis.",
+    phoneInvalid: "Ce numéro n'est pas valide (ex. 06 12 34 56 78 ou +33 6 12 34 56 78).",
     emailInvalid: "Cette adresse email n'est pas valide.",
     academic: ACADEMIC_EMAIL_MESSAGE,
     motivation: "Dis-nous en quelques mots pourquoi ce cercle t'intéresse.",
@@ -72,6 +74,8 @@ const MSG = {
     firstName: "Please enter your first name.",
     lastName: "Please enter your last name.",
     email: "Please enter your email.",
+    phone: "Please enter your phone number.",
+    phoneInvalid: "This number is not valid (e.g. 06 12 34 56 78 or +33 6 12 34 56 78).",
     emailInvalid: "This email address is not valid.",
     academic: ACADEMIC_EMAIL_MESSAGE_EN,
     motivation: "Tell us in a few words why this circle interests you.",
@@ -101,6 +105,14 @@ export function makeRegistrationSchema(lang: Lang = "fr") {
       .max(255)
       .email(m.emailInvalid)
       .refine((v) => !isPersonalEmail(v), m.academic),
+    // Numéro français (06…, 07…, 01…) ou international (+…) ; espaces, points et tirets acceptés.
+    phone: z
+      .string()
+      .trim()
+      .min(1, m.phone)
+      .max(25)
+      .transform((v) => v.replace(/[\s.\-()]/g, ""))
+      .refine((v) => /^(0[1-9]\d{8}|\+[1-9]\d{7,14})$/.test(v), m.phoneInvalid),
     motivation: z.string().trim().min(1, m.motivation).max(500, m.max(500)),
     questions: z.string().trim().max(1000, m.max(1000)).optional().default(""),
     consent: z.literal(true, { errorMap: () => ({ message: m.consent }) }),

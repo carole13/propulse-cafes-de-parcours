@@ -51,7 +51,7 @@ function Privacy() {
             </p>
             <h2>Data we collect</h2>
             <p>
-              Circle registration: first name, last name, student email, motivation, questions.
+              Circle registration: first name, last name, student email, phone number, motivation, questions.
               Contact form: name, email, company/position, message.
             </p>
             <h2>Purpose and legal basis</h2>
@@ -107,7 +107,7 @@ function Privacy() {
             </p>
             <h2>Données collectées</h2>
             <p>
-              Inscription à un cercle : prénom, nom, email académique, motivation, questions.
+              Inscription à un cercle : prénom, nom, email académique, téléphone, motivation, questions.
               Formulaire de contact : nom, email, entreprise/poste, message.
             </p>
             <h2>Finalité et base légale</h2>

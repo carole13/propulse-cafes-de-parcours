@@ -23,6 +23,9 @@ const COPY = defineCopy({
     email: "Email académique",
     emailPlaceholder: "prenom.nom@ecole.fr",
     emailHint: "Ton adresse fournie par ton école ou ton université.",
+    phone: "Téléphone",
+    phonePlaceholder: "06 12 34 56 78",
+    phoneHint: "Pour te prévenir en cas de changement de dernière minute. Il n'est jamais partagé.",
     motivation: "Pourquoi ce cercle t'intéresse ?",
     questions: "Quelles questions aimerais-tu poser à l'intervenant·e ?",
     consent:
@@ -52,6 +55,9 @@ const COPY = defineCopy({
     email: "Student email",
     emailPlaceholder: "firstname.lastname@school.edu",
     emailHint: "The address provided by your school or university.",
+    phone: "Phone",
+    phonePlaceholder: "+33 6 12 34 56 78",
+    phoneHint: "So we can reach you if anything changes at the last minute. It is never shared.",
     motivation: "Why does this circle interest you?",
     questions: "What would you like to ask the speaker?",
     consent: "I agree that Pro'pulse may use my data only to organise this circle.",
@@ -98,6 +104,7 @@ export function RegistrationForm({
     firstName: "",
     lastName: "",
     email: "",
+    phone: "",
     motivation: "",
     questions: "",
     consent: false,
@@ -215,6 +222,20 @@ export function RegistrationForm({
         }}
         error={errors["email"]}
         maxLength={255}
+      />
+      <TextField
+        id="phone"
+        type="tel"
+        label={t.phone}
+        autoComplete="tel"
+        inputMode="tel"
+        required
+        placeholder={t.phonePlaceholder}
+        hint={t.phoneHint}
+        value={values.phone}
+        onChange={(e) => set("phone", e.target.value)}
+        error={errors["phone"]}
+        maxLength={25}
       />
       <TextAreaField
         id="motivation"

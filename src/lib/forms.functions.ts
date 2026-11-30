@@ -110,6 +110,7 @@ async function requestFileCircleSeat(data: RegistrationInput): Promise<Result> {
     firstName: data.firstName,
     lastName: data.lastName,
     email: data.email,
+    phone: data.phone,
     motivation: data.motivation,
     questions: data.questions,
   });
@@ -128,6 +129,7 @@ async function requestFileCircleSeat(data: RegistrationInput): Promise<Result> {
       "",
       `Nom : ${data.firstName} ${data.lastName}`,
       `Email : ${data.email}`,
+      `Téléphone : ${data.phone}`,
       "",
       "Pourquoi ce cercle l'intéresse :",
       data.motivation,

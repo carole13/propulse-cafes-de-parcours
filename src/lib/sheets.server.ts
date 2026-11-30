@@ -15,6 +15,7 @@ export type SheetRow = {
   firstName: string;
   lastName: string;
   email: string;
+  phone: string;
   motivation: string;
   questions: string;
 };

@@ -47,6 +47,20 @@ adresse universitaire. Un onglet doit apparaître dans le tableur.
 Si rien n'arrive : le site affiche « ta demande n'a pas pu être enregistrée ». Vérifier que les deux
 secrets sont bien remplis et que le mot de passe est identique des deux côtés.
 
+## 5. Envoyer un rappel aux inscrits
+
+À la réouverture du tableur, un menu **Pro'pulse** apparaît (à droite de « Aide »).
+
+1. Ouvrir l'onglet du cercle.
+2. Dans la colonne **Statut**, écrire `retenu·e` (ou `retenu`, `retenue`) pour les personnes choisies.
+3. Menu **Pro'pulse → Envoyer un rappel aux personnes retenues** (ou « … à tous les inscrits de l'onglet »).
+4. Saisir l'objet puis le message. « Bonjour {prénom}, » est ajouté tout seul au début, et la signature
+   « L'équipe Pro'pulse » à la fin. Une confirmation affiche le nombre de destinataires avant l'envoi.
+
+Les e-mails partent **du compte Gmail propriétaire du tableur** (gratuit, limite d'environ 100 par jour
+pour un compte Gmail). Au premier envoi, Google redemande une autorisation (accès à Gmail) : c'est normal.
+La date d'envoi est notée dans la colonne « Dernier rappel envoyé ».
+
 ## À savoir
 
 - **Modifier le script** plus tard : après l'avoir enregistré, faire **Déployer → Gérer les déploiements →
@@ -55,4 +69,6 @@ secrets sont bien remplis et que le mot de passe est identique des deux côtés.
   Ne jamais activer « Tous les utilisateurs disposant du lien » : il contient des données personnelles.
 - **RGPD** : supprimer les onglets des cercles de plus de 12 mois (règle de l'équipe).
 - Une même adresse e-mail ne peut demander qu'une fois sa place pour un cercle donné.
-- La colonne « Statut » est libre : par exemple « retenu·e », « liste d'attente », « adresse envoyée ».
+- La colonne « Statut » est libre (« retenu·e », « liste d'attente »…). Seul le mot « retenu » compte
+  pour le menu de rappel.
+- Si le tableur change de propriétaire (ex. compte de l'équipe), les rappels partiront de ce nouveau compte.
