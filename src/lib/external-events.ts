@@ -14,6 +14,8 @@ export const externalEventSchema = z.object({
   title: z.string().min(1),
   description: z.string().nullable().optional(),
   start_at: z.string().datetime({ offset: true }),
+  /** Dernier jour d'un événement sur plusieurs jours (salon du 4 au 6 décembre…). */
+  end_at: z.string().datetime({ offset: true }).optional(),
   location: z.string().nullable().optional(),
   sector: z.string().nullable().optional(),
   external_url: z.string().url(),
@@ -51,6 +53,7 @@ export function parseExternalEvents(input: unknown): EventRow[] {
       description: e.description ?? null,
       type: "externe",
       start_at: e.start_at,
+      ...(e.end_at && e.end_at > e.start_at ? { end_at: e.end_at } : {}),
       location: e.location ?? null,
       sector: e.sector ?? null,
       speaker_name: null,
@@ -67,7 +70,8 @@ export function parseExternalEvents(input: unknown): EventRow[] {
 
 /** Événements externes à venir, issus du fichier de veille. */
 export function upcomingExternalEvents(now: Date = new Date()): EventRow[] {
-  return parseExternalEvents(raw).filter((e) => new Date(e.start_at).getTime() >= now.getTime());
+  // Un salon sur plusieurs jours reste affiché jusqu'à son dernier jour.
+  return parseExternalEvents(raw).filter((e) => new Date(e.end_at ?? e.start_at).getTime() >= now.getTime());
 }
 
 /** Fusionne base + veille, sans doublon (même titre le même jour), dans l'ordre chronologique. */

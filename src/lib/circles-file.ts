@@ -95,6 +95,13 @@ export function upcomingFileCircles(now: Date = new Date()): EventRow[] {
   return parseFileCircles(raw).filter((e) => !e.hidden && new Date(e.start_at).getTime() >= now.getTime());
 }
 
+/** Cercles du fichier déjà passés (non masqués), du plus récent au plus ancien : page Actualités. */
+export function pastFileCircles(now: Date = new Date()): EventRow[] {
+  return parseFileCircles(raw)
+    .filter((e) => !e.hidden && new Date(e.start_at).getTime() < now.getTime())
+    .sort((a, b) => b.start_at.localeCompare(a.start_at));
+}
+
 /** Un cercle du fichier par son identifiant de page (`cercle-…`), passé ou à venir. */
 export function findFileCircle(id: string): EventRow | null {
   return parseFileCircles(raw).find((e) => e.id === id) ?? null;

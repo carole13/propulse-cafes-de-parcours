@@ -25,6 +25,19 @@ export function formatLongDate(iso: string, lang: Lang = "fr") {
     new Date(iso),
   );
 }
+/**
+ * Date d'un événement : « Vendredi 4 décembre · 09h30 », ou sur plusieurs jours
+ * « Du vendredi 4 au dimanche 6 décembre · dès 09h30 ».
+ */
+export function formatEventWhen(start: string, end: string | null | undefined, lang: Lang = "fr") {
+  const time = formatTime(start, lang);
+  const sameDay = !end || formatDay(end, lang) === formatDay(start, lang);
+  if (sameDay) return `${capitalize(formatDay(start, lang))} · ${time}`;
+  return lang === "en"
+    ? `${capitalize(formatDay(start, lang))} to ${formatDay(end, lang)} · from ${time}`
+    : `Du ${formatDay(start, lang)} au ${formatDay(end, lang)} · dès ${time}`;
+}
+
 export function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }

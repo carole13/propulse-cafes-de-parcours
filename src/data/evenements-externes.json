@@ -87,10 +87,29 @@
     }
   },
   {
+    "id": "adopt-ai-grand-palais-2026",
+    "title": "Adopt AI 2026 : le sommet de l'IA en entreprise",
+    "description": "Deuxième édition du sommet organisé par Artefact au Grand Palais : plus de 350 conférences et 250 exposants pour voir comment les entreprises utilisent vraiment l'IA. Payant (pass 1 jour dès 349 €, pas de tarif étudiant affiché) ; on peut aussi candidater comme bénévole.",
+    "start_at": "2026-12-03T08:00:00+01:00",
+    "end_at": "2026-12-04T18:00:00+01:00",
+    "location": "Grand Palais, 7 avenue Winston-Churchill, 75008 Paris",
+    "sector": "IA / Tech",
+    "external_url": "https://adoptai.artefact.com/",
+    "price": "Payant : pass 1 jour 349 € (vendredi) ou 399 € (jeudi), 599 € les 2 jours ; pas de tarif étudiant trouvé. Candidature bénévole possible.",
+    "why": "Proposé par une amie de l'équipe (repéré sur le Blog du Modérateur). Le grand rendez-vous IA de décembre à Paris ; le bénévolat permet d'y aller sans payer (8h-18h).",
+    "source": "https://adoptai.artefact.com/content/inscription ; https://www.grandpalais.fr/en/program/adopt-ai-2026 ; https://www.blogdumoderateur.com/evenements-digital-decembre-2026/",
+    "en": {
+      "title": "Adopt AI 2026: the enterprise AI summit",
+      "description": "Second edition of the summit organised by Artefact at the Grand Palais: over 350 talks and 250 exhibitors showing how companies really use AI. Paid (1-day pass from €349, no student rate listed); you can also apply as a volunteer.",
+      "sector": "AI / Tech"
+    }
+  },
+  {
     "id": "salon-orientation-formations-metiers-education-paris-2026",
     "title": "Salon de l'orientation, des formations et des métiers (Salon européen de l'Éducation)",
     "description": "Trois jours pour découvrir des formations et des métiers : stands d'écoles et d'universités, conseils d'orientation et conférences gratuites animées par L'Étudiant.",
     "start_at": "2026-12-04T09:30:00+01:00",
+    "end_at": "2026-12-06T17:00:00+01:00",
     "location": "Porte de Versailles, pavillon 7.2, place de la Porte de Versailles, 75015 Paris",
     "sector": "Orientation",
     "external_url": "https://salon-education.salon.letudiant.fr/",
@@ -119,6 +138,42 @@
       "title": "Studyrama fair: further studies and Master's programmes",
       "description": "Schools and universities present their programmes from two to six years after the baccalauréat: Master's degrees, specialised Master's and MBAs.",
       "sector": "Study options / Master's"
+    }
+  },
+  {
+    "id": "webinar-visibrain-communication-rse-linkedin-2026",
+    "title": "Webinar : une communication RSE visible et crédible sur LinkedIn",
+    "description": "Visibrain présente son étude de douze mois de conversations RSE sur LinkedIn : les grandes tendances, les entreprises et secteurs qui se démarquent, et les bonnes pratiques. 30 minutes, en ligne et gratuit.",
+    "start_at": "2026-12-10T11:00:00+01:00",
+    "location": "En ligne",
+    "sector": "Communication / RSE",
+    "external_url": "https://www.blogdumoderateur.com/agenda/webinar-comment-construire-communication-rse-visible-credible-linkedin/",
+    "price": "Gratuit",
+    "why": "Proposé par une amie de l'équipe (Blog du Modérateur, J'ai un pote dans la com). Court et concret pour les étudiants en com qui s'intéressent à la RSE (11h-11h30).",
+    "source": "https://www.blogdumoderateur.com/agenda/webinar-comment-construire-communication-rse-visible-credible-linkedin/ ; https://jai-un-pote-dans-la.com/evenements-marketing-communication-decembre-2026/",
+    "en": {
+      "title": "Webinar: visible and credible CSR communication on LinkedIn",
+      "description": "Visibrain presents its study of twelve months of CSR conversations on LinkedIn: key trends, standout companies and sectors, and best practices. 30 minutes, online and free.",
+      "location": "Online",
+      "sector": "Communication / CSR"
+    }
+  },
+  {
+    "id": "carrefour-ia-pour-tous-comundi-2026",
+    "title": "Carrefour de l'IA pour tous (4e édition)",
+    "description": "Une journée de formation en ligne, sans prérequis technique : 4 conférences et 12 ateliers pratiques au choix (prompting, agents IA sans code, référencement dans les IA, IA responsable). Payant (470 € HT), plutôt destiné aux professionnels.",
+    "start_at": "2026-12-17T09:00:00+01:00",
+    "location": "En ligne",
+    "sector": "IA",
+    "external_url": "https://carrefour-ia.com/",
+    "price": "470 € HT (564 € TTC) par participant",
+    "why": "Proposé par une amie de l'équipe (Blog du Modérateur). Pour se former à l'IA appliquée à la com et au marketing (9h-17h45).",
+    "source": "https://carrefour-ia.com/ ; https://www.comundi.fr/formations/carrefour-de-l-intelligence-artificielle-pour-tous.html ; https://www.blogdumoderateur.com/evenements-digital-decembre-2026/",
+    "en": {
+      "title": "AI crossroads for everyone (4th edition)",
+      "description": "A one-day online training with no technical prerequisites: 4 talks and 12 hands-on workshops to choose from (prompting, no-code AI agents, visibility in AI search, responsible AI). Paid (€470 excl. VAT), mainly aimed at professionals.",
+      "location": "Online",
+      "sector": "AI"
     }
   },
   {
@@ -161,6 +216,7 @@
     "title": "Job Fair d'Assas",
     "description": "Le forum de recrutement de l'Université Paris-Panthéon-Assas : cabinets, entreprises et secteur public proposent stages, alternances, emplois et VIE.",
     "start_at": "2027-01-26T09:00:00+01:00",
+    "end_at": "2027-01-28T18:00:00+01:00",
     "location": "Centre Assas, Université Paris-Panthéon-Assas",
     "sector": "Stages / Emploi",
     "external_url": "https://www.assas-universite.fr/fr/etudiants-jeunes-diplomes-participez-job-fair-dassas",

@@ -83,6 +83,7 @@ const COPY = defineCopy({
       title: "Titre",
       date: "Date",
       time: "Heure (Paris)",
+      endDate: "Dernier jour (si l'événement dure plusieurs jours)",
       location: "Lieu",
       locationHint: "Ex. : Un bar vers Châtelet (adresse envoyée aux participants)",
       sector: "Secteur",
@@ -153,6 +154,7 @@ const COPY = defineCopy({
       title: "Title",
       date: "Date",
       time: "Time (Paris)",
+      endDate: "Last day (if the event lasts several days)",
       location: "Venue",
       locationHint: "E.g.: A bar near Châtelet (address sent to participants)",
       sector: "Field",
@@ -536,6 +538,7 @@ function flatten(raw: string): Init {
     // Les dates sont enregistrées à l'heure de Paris (« 2027-01-12T18:30:00+01:00 »).
     date: start ? start.slice(0, 10) : str(e["date"]),
     time: start ? start.slice(11, 16) : undefined,
+    endDate: str(e["end_at"])?.slice(0, 10),
     location: str(e["location"]),
     sector: str(e["sector"]),
     description: str(e["description"]),
@@ -750,6 +753,7 @@ function EventForm({
         title: val(f, "title"),
             date: val(f, "date"),
             time: val(f, "time"),
+            endDate: val(f, "endDate"),
             location: val(f, "location"),
             sector: val(f, "sector"),
             description: val(f, "description"),
@@ -775,6 +779,7 @@ function EventForm({
         <TextField id="e-date" name="date" defaultValue={d("date")} type="date" label={t.f.date} required />
         <TextField id="e-time" name="time" type="time" label={t.f.time} required defaultValue={d("time") ?? "10:00"} />
       </Grid>
+      <TextField id="e-endDate" name="endDate" defaultValue={d("endDate")} type="date" label={t.f.endDate} optional />
       <Grid>
         <TextField id="e-location" name="location" defaultValue={d("location")} label={t.f.location} required />
         <TextField id="e-sector" name="sector" defaultValue={d("sector")} label={t.f.sector} optional />

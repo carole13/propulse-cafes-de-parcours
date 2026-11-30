@@ -34,6 +34,8 @@ export type EventRow = {
   description: string | null;
   type: "propulse" | "externe";
   start_at: string;
+  /** Fin d'un événement sur plusieurs jours (salons) : affiché « du … au … ». */
+  end_at?: string | null;
   location: string | null;
   sector: string | null;
   speaker_name: string | null;

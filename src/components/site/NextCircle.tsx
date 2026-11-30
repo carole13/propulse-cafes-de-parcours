@@ -23,6 +23,7 @@ const COPY = defineCopy({
     soonBefore: "Suis-nous sur",
     soonAfter: "pour ne rien rater.",
     soonNewsletter: "Être prévenu·e par e-mail",
+    soonPast: "Revoir nos derniers cercles",
     newTab: "(nouvel onglet)",
   },
   en: {
@@ -37,6 +38,7 @@ const COPY = defineCopy({
     soonBefore: "Follow us on",
     soonAfter: "so you don't miss it.",
     soonNewsletter: "Get notified by email",
+    soonPast: "See our latest circles",
     newTab: "(new tab)",
   },
 });
@@ -138,9 +140,14 @@ export function NextCircle({ event: raw }: { event: EventRow | null }) {
             </a>{" "}
             {t.soonAfter}
           </p>
-          <Link to="/newsletter" className={`${buttonVariants({ size: "lg" })} mt-6`}>
-            {t.soonNewsletter}
-          </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link to="/newsletter" className={buttonVariants({ size: "lg" })}>
+              {t.soonNewsletter}
+            </Link>
+            <Link to="/actualites" className="font-bold text-brand-blue underline underline-offset-4">
+              {t.soonPast}
+            </Link>
+          </div>
         </>
       )}
     </section>

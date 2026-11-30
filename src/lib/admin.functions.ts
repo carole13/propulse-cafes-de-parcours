@@ -309,6 +309,8 @@ const eventInput = z.object({
   title: z.string().trim().min(1, "titre requis").max(150),
   date,
   time,
+  /** Dernier jour, pour un salon sur plusieurs jours (vide sinon). */
+  endDate: z.union([date, z.literal("")]).default(""),
   location: z.string().trim().min(1, "lieu requis").max(200),
   sector: opt,
   description: z.string().trim().min(1, "description requise").max(1000),
@@ -336,6 +338,7 @@ export const adminAddEvent = createServerFn({ method: "POST" })
         title: data.title,
         description: data.description,
         start_at: parisIso(data.date, data.time),
+        ...(data.endDate > data.date ? { end_at: parisIso(data.endDate, "18:00") } : {}),
         location: data.location,
         ...(data.sector ? { sector: data.sector } : {}),
         external_url: data.external_url,

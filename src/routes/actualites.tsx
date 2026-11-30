@@ -1,7 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Instagram } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Calendar, Instagram } from "lucide-react";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/brand";
-import { defineCopy, pick, useCopy } from "@/lib/i18n";
+import { defineCopy, pick, useCopy, useLang } from "@/lib/i18n";
+import { pastFileCircles } from "@/lib/circles-file";
+import type { EventRow } from "@/lib/content.functions";
+import { capitalize, formatLongDate } from "@/lib/format";
+import { localizeEvent } from "@/lib/localize";
 import { localizeNews, NEWS } from "@/lib/actualites";
 import { canonical, jsonLd } from "@/lib/seo";
 import { Emph } from "@/components/site/Brand";
@@ -14,8 +18,8 @@ export const Route = createFileRoute("/actualites")({
     const title = pick(lang, "Actualités | Pro'pulse", "News | Pro'pulse");
     const description = pick(
       lang,
-      "Les interviews vidéo de professionnels et les nouvelles des cercles Pro'pulse : parcours, métiers, conseils pour passer des études au monde pro.",
-      "Video interviews with professionals and news from Pro'pulse circles: career paths, jobs and tips for moving from university to work.",
+      "Nos derniers cercles et les interviews vidéo de professionnels rencontrés par Pro'pulse : parcours, métiers, conseils pour passer des études au monde pro.",
+      "Our latest circles and video interviews with professionals met by Pro'pulse: career paths, jobs and tips for moving from university to work.",
     );
     // Données structurées « VideoObject » pour les vidéos YouTube (les seules avec une vignette publique).
     const videos = NEWS.filter((n) => n.videoInfo.thumbnail).map((n) => {
@@ -52,9 +56,13 @@ export const Route = createFileRoute("/actualites")({
 const COPY = defineCopy({
   fr: {
     eyebrow: "Actualités",
-    title: { plain: "Ils nous racontent leur", emph: "métier" },
-    intro:
-      "Des interviews vidéo de pros passés par nos cercles, et les nouvelles de Pro'pulse.",
+    title: { plain: "La vie des", emph: "cercles" },
+    intro: "Nos derniers cercles, et des interviews vidéo de pros passés par nos tables.",
+    pastTitle: "Nos derniers cercles",
+    pastIntro: "Les pros qui se sont déjà assis à notre table.",
+    with: "Avec",
+    see: "Voir le cercle",
+    videosTitle: "Interviews vidéo",
     emptyTitle: "Les premières interviews arrivent bientôt.",
     emptyText: "En attendant, les coulisses des cercles sont sur notre Instagram.",
     follow: "Suivre",
@@ -62,8 +70,13 @@ const COPY = defineCopy({
   },
   en: {
     eyebrow: "News",
-    title: { plain: "Professionals talk about their", emph: "jobs" },
-    intro: "Video interviews with professionals from our circles, and news from Pro'pulse.",
+    title: { plain: "Life of our", emph: "circles" },
+    intro: "Our latest circles, and video interviews with professionals who joined our tables.",
+    pastTitle: "Our latest circles",
+    pastIntro: "The professionals who have already sat at our table.",
+    with: "With",
+    see: "See the circle",
+    videosTitle: "Video interviews",
     emptyTitle: "The first interviews are coming soon.",
     emptyText: "In the meantime, behind the scenes of our circles are on Instagram.",
     follow: "Follow",
@@ -71,8 +84,11 @@ const COPY = defineCopy({
   },
 });
 
+type Copy = (typeof COPY)["fr"];
+
 function Actualites() {
   const t = useCopy(COPY);
+  const past = pastFileCircles();
   return (
     <>
       <section className="bg-brand-blue text-brand-white">
@@ -85,9 +101,26 @@ function Actualites() {
         </div>
       </section>
 
-      <section className="container-page py-10 md:py-16">
+      {past.length > 0 && (
+        <section className="container-page pt-10 md:pt-16" aria-labelledby="derniers-cercles">
+          <h2 id="derniers-cercles" className="text-3xl md:text-4xl">
+            {t.pastTitle}
+          </h2>
+          <p className="mt-2 text-brand-ink">{t.pastIntro}</p>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {past.map((c) => (
+              <PastCircleCard key={c.id} circle={c} t={t} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="container-page py-10 md:py-16" aria-labelledby="interviews">
+        <h2 id="interviews" className="text-3xl md:text-4xl">
+          {t.videosTitle}
+        </h2>
         {NEWS.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 rounded-2xl bg-brand-mist px-6 py-16 text-center">
+          <div className="mt-6 flex flex-col items-center gap-4 rounded-2xl bg-brand-mist px-6 py-12 text-center">
             <p className="text-xl font-bold">{t.emptyTitle}</p>
             <p className="text-brand-ink">{t.emptyText}</p>
             <a
@@ -102,7 +135,7 @@ function Actualites() {
             </a>
           </div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {NEWS.map((item) => (
               <div key={item.id} className="reveal">
                 <VideoCard item={item} />
@@ -112,5 +145,43 @@ function Actualites() {
         )}
       </section>
     </>
+  );
+}
+
+/** Carte d'un cercle passé : photo de l'intervenant·e, date, thème, lien vers la page du cercle. */
+function PastCircleCard({ circle: raw, t }: { circle: EventRow; t: Copy }) {
+  const lang = useLang();
+  const c = localizeEvent(raw, lang);
+  return (
+    <article className="flex h-full flex-col gap-4 rounded-2xl bg-brand-white p-6 ring-1 ring-border">
+      <p className="flex items-center gap-2 text-sm font-semibold text-brand-ink">
+        <Calendar className="size-4" aria-hidden="true" /> {capitalize(formatLongDate(c.start_at, lang))}
+        {c.sector && <span>· {c.sector}</span>}
+      </p>
+      <h3 className="text-xl md:text-2xl">{c.title}</h3>
+      {c.speaker_name && (
+        <p className="flex items-center gap-3 text-sm text-brand-ink">
+          {c.speaker_photo_url && (
+            <img
+              src={c.speaker_photo_url}
+              alt=""
+              width={56}
+              height={56}
+              loading="lazy"
+              className="size-14 shrink-0 rounded-full object-cover"
+            />
+          )}
+          <span>
+            {t.with} <strong className="text-brand-blue">{c.speaker_name}</strong>
+            {c.speaker_role ? `, ${c.speaker_role}` : ""}
+          </span>
+        </p>
+      )}
+      <div className="mt-auto pt-2">
+        <Link to="/agenda/$id" params={{ id: c.id }} className={buttonVariants({ variant: "outline" })}>
+          {t.see}
+        </Link>
+      </div>
+    </article>
   );
 }
