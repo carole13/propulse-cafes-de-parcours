@@ -105,6 +105,23 @@
     }
   },
   {
+    "id": "entretiens-communication-publique-2026",
+    "title": "Les Entretiens 2026 de Communication publique",
+    "description": "« Dire, convaincre, rendre compte : la communication publique à l'épreuve du politique ». Matinée de débats au format agora, organisée par l'association Communication publique.",
+    "start_at": "2026-12-04T08:45:00+01:00",
+    "location": "CCI Paris Île-de-France, Paris (adresse précise à confirmer)",
+    "sector": "Communication publique",
+    "external_url": "https://www.communication-publique.fr/agenda/2026/les-entretiens-de-communication-publique-2026/",
+    "price": "Prix non indiqué, inscription sur Eventbrite : https://www.eventbrite.fr/e/2004118953740",
+    "why": "Pour découvrir les métiers de la communication publique (ministères, collectivités) et entendre les pros du secteur (8h45-13h45). Accès étudiant non précisé : à vérifier à l'inscription.",
+    "source": "https://www.communication-publique.fr/agenda/2026/les-entretiens-de-communication-publique-2026/",
+    "en": {
+      "title": "Les Entretiens 2026 de Communication publique",
+      "description": "“Speak, persuade, be accountable: public communication put to the political test.” A morning of debates run by the Communication publique association.",
+      "sector": "Public communication"
+    }
+  },
+  {
     "id": "salon-orientation-formations-metiers-education-paris-2026",
     "title": "Salon de l'orientation, des formations et des métiers (Salon européen de l'Éducation)",
     "description": "Trois jours pour découvrir des formations et des métiers : stands d'écoles et d'universités, conseils d'orientation et conférences gratuites animées par L'Étudiant.",
@@ -156,6 +173,23 @@
       "description": "Visibrain presents its study of twelve months of CSR conversations on LinkedIn: key trends, standout companies and sectors, and best practices. 30 minutes, online and free.",
       "location": "Online",
       "sector": "Communication / CSR"
+    }
+  },
+  {
+    "id": "mediadays-paris-2026",
+    "title": "MediaDays Paris 2026",
+    "description": "Journée de conférences sur les médias, la publicité et le marketing digital, sur le thème « Reconnect ».",
+    "start_at": "2026-12-15T09:00:00+01:00",
+    "location": "Carrousel du Louvre, 99 rue de Rivoli, 75001 Paris",
+    "sector": "Médias / Publicité",
+    "external_url": "https://www.mediadays.net/e/mediadays-paris",
+    "price": "Inscription gratuite : https://www.mediadays.net/e/mediadays-paris/registration/register",
+    "why": "Pour voir de près l'écosystème médias, publicité et adtech et repérer agences et régies. Événement plutôt pro, accès étudiant non mentionné. Horaires non publiés : 09:00 est une valeur par défaut.",
+    "source": "https://www.mediadays.net/e/mediadays-paris",
+    "en": {
+      "title": "MediaDays Paris 2026",
+      "description": "A day of talks on media, advertising and digital marketing, on the theme “Reconnect”.",
+      "sector": "Media / Advertising"
     }
   },
   {
@@ -245,6 +279,23 @@
       "title": "Master's and specialised Master's fair (Le Monde)",
       "description": "Universities and grandes écoles present their Master's and specialised Master's programmes, with advice on the Mon Master platform.",
       "sector": "Study options / Master's"
+    }
+  },
+  {
+    "id": "salon-masters-eduniversal-marketing-communication-2027",
+    "title": "Salon des Masters Marketing, Communication et Vente (Eduniversal)",
+    "description": "Salon des Meilleurs Masters, MS, MSc et MBA en marketing, communication, vente, business development et management sectoriel (culture, luxe, sport…), en initial ou en alternance.",
+    "start_at": "2027-02-02T16:00:00+01:00",
+    "location": "ELYSEUM, 20 rue Quentin Bauchart, 75008 Paris",
+    "sector": "Orientation / Masters",
+    "external_url": "https://salon-masters.com/salon-marketing-communication",
+    "price": "Gratuit sur inscription en ligne (badge QR) : https://salon-masters.com/inscription?salon=salon-marketing-communication",
+    "why": "Pour les étudiants de licence qui cherchent un master en communication ou marketing : écoles et universités sur place, de 16h à 20h30.",
+    "source": "https://salon-masters.com/salon-marketing-communication",
+    "en": {
+      "title": "Masters fair: marketing, communication and sales (Eduniversal)",
+      "description": "Fair for top Master's, MS, MSc and MBA programmes in marketing, communication, sales, business development and sector management (culture, luxury, sport…), full-time or work-study.",
+      "sector": "Study guidance / Master's"
     }
   }
 ]
