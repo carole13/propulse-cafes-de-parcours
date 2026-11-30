@@ -5,7 +5,7 @@ import { SITE_URL } from "./brand";
 
 describe("plan du site (public/sitemap.xml)", () => {
   it("chaque cercle de cercles.json a son adresse dans le sitemap", () => {
-    for (const c of raw as { id: string }[]) {
+    for (const c of (raw as { id: string; masque?: boolean }[]).filter((c) => !c.masque)) {
       expect(sitemap).toContain(`<loc>${SITE_URL}/agenda/cercle-${c.id}</loc>`);
     }
   });
@@ -14,6 +14,12 @@ describe("plan du site (public/sitemap.xml)", () => {
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(locs.length).toBeGreaterThan(0);
     for (const loc of locs) expect(loc?.startsWith(`${SITE_URL}/`)).toBe(true);
+  });
+
+  it("un cercle masqué (test) n'est pas dans le sitemap", () => {
+    for (const c of (raw as { id: string; masque?: boolean }[]).filter((c) => c.masque)) {
+      expect(sitemap).not.toContain(`cercle-${c.id}<`);
+    }
   });
 
   it("robots.txt indique le sitemap", () => {

@@ -33,6 +33,12 @@ describe("cercles du fichier", () => {
     });
   });
 
+  it("un cercle masqué n'apparaît pas dans les cercles à venir mais sa page existe", () => {
+    const [c] = parseFileCircles([{ ...valid, id: "test-masque", start_at: "2099-01-01T18:30:00+01:00", masque: true }]);
+    expect(c?.hidden).toBe(true);
+    expect(upcomingFileCircles().some((e) => e.hidden)).toBe(false);
+  });
+
   it("garde l'inscription par message Instagram quand le fichier la demande", () => {
     const [c] = parseFileCircles([{ ...valid, inscription: "message" }]);
     expect(c?.registration).toBe("message");

@@ -4,7 +4,7 @@
  * Each call verifies the Cloudflare Turnstile token server-side first.
  */
 import { createServerFn } from "@tanstack/react-start";
-import { contactSchema, registrationSchema, type RegistrationInput } from "./validation";
+import { contactSchema, newsletterSchema, registrationSchema, type RegistrationInput } from "./validation";
 import { findFileCircle, isFileCircleId, sheetTabName } from "./circles-file";
 
 /** Le `code` permet au formulaire d'afficher le message dans la langue du site. */
@@ -103,9 +103,11 @@ async function requestFileCircleSeat(data: RegistrationInput): Promise<Result> {
   if (new Date(circle.start_at).getTime() < Date.now()) {
     return { ok: false, code: "past", error: "Ce cercle a déjà eu lieu." };
   }
-  const { appendToSheet } = await import("./sheets.server");
+  const { appendToSheet, forgetCount } = await import("./sheets.server");
+  const tab = sheetTabName(circle);
   const saved = await appendToSheet({
-    tab: sheetTabName(circle),
+    tab,
+    ...(circle.capacity ? { capacity: circle.capacity } : {}),
     eventTitle: circle.title,
     firstName: data.firstName,
     lastName: data.lastName,
@@ -115,10 +117,15 @@ async function requestFileCircleSeat(data: RegistrationInput): Promise<Result> {
     questions: data.questions,
   });
   if (!saved.ok) {
-    return saved.code === "duplicate"
-      ? { ok: false, code: "duplicate", error: "Tu as déjà demandé ta place pour ce cercle avec cette adresse email." }
-      : { ok: false, code: "error", error: "Oups, ta demande n'a pas pu être enregistrée. Réessaie dans un instant." };
+    if (saved.code === "duplicate") {
+      return { ok: false, code: "duplicate", error: "Tu as déjà demandé ta place pour ce cercle avec cette adresse email." };
+    }
+    if (saved.code === "full") {
+      return { ok: false, code: "full", error: "Ce cercle est complet. Le prochain sera annoncé sur notre Instagram." };
+    }
+    return { ok: false, code: "error", error: "Oups, ta demande n'a pas pu être enregistrée. Réessaie dans un instant." };
   }
+  forgetCount(tab);
   const { notifyTeam } = await import("./notify.server");
   await notifyTeam({
     subject: `Demande de place : ${data.firstName} ${data.lastName} (${circle.title})`,
@@ -145,16 +152,32 @@ export const sendContactMessage = createServerFn({ method: "POST" })
     if (!(await verifyTurnstile(data.turnstileToken))) {
       return { ok: false, code: "captcha", error: "La vérification anti-robot a échoué. Merci de réessayer." };
     }
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("contact_messages").insert({
-      name: data.name,
-      email: data.email,
-      company_role: data.companyRole,
-      message: data.message,
-    });
-    if (error) {
-      console.error("contact insert", error);
-      return { ok: false, code: "error", error: "Oups, le message n'a pas pu être envoyé. Réessayez dans un instant." };
+    // Le message est rangé dans le Google Sheet de l'équipe (onglet « Messages des pros »).
+    // Tant que le Sheet n'est pas branché, il reste enregistré dans la base Lovable, comme avant.
+    const sheets = await import("./sheets.server");
+    if (sheets.sheetConfigured()) {
+      const saved = await sheets.appendToSheet({
+        kind: "contact",
+        name: data.name,
+        email: data.email,
+        companyRole: data.companyRole,
+        message: data.message,
+      });
+      if (!saved.ok) {
+        return { ok: false, code: "error", error: "Oups, le message n'a pas pu être envoyé. Réessayez dans un instant." };
+      }
+    } else {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error } = await supabaseAdmin.from("contact_messages").insert({
+        name: data.name,
+        email: data.email,
+        company_role: data.companyRole,
+        message: data.message,
+      });
+      if (error) {
+        console.error("contact insert", error);
+        return { ok: false, code: "error", error: "Oups, le message n'a pas pu être envoyé. Réessayez dans un instant." };
+      }
     }
     const { notifyTeam } = await import("./notify.server");
     await notifyTeam({
@@ -173,5 +196,26 @@ export const sendContactMessage = createServerFn({ method: "POST" })
         "Répondre à cet e-mail écrit directement à cette personne.",
       ],
     });
+    return { ok: true };
+  });
+
+/** Inscription à la newsletter : rangée dans le tableur « newsletter » du compte Pro'pulse. */
+export const subscribeNewsletter = createServerFn({ method: "POST" })
+  .inputValidator((d) => newsletterSchema.parse(d))
+  .handler(async ({ data }): Promise<Result> => {
+    if (!(await verifyTurnstile(data.turnstileToken))) {
+      return { ok: false, code: "captcha", error: "La vérification anti-robot a échoué. Merci de réessayer." };
+    }
+    const { callNewsletter } = await import("./newsletter.server");
+    const res = await callNewsletter({
+      action: "subscribe",
+      email: data.email,
+      firstName: data.firstName,
+      lang: data.lang,
+    });
+    if (res.ok !== true) {
+      console.error("Newsletter : inscription refusée", res);
+      return { ok: false, code: "error", error: "Oups, l'inscription n'a pas pu être enregistrée. Réessaie dans un instant." };
+    }
     return { ok: true };
   });

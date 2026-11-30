@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { registrationSchema, ACADEMIC_EMAIL_MESSAGE } from "./validation";
+import { newsletterSchema, registrationSchema, ACADEMIC_EMAIL_MESSAGE } from "./validation";
 
 const base = {
   eventId: "8b1f7c1e-5d6a-4b9e-9f2a-1c3d4e5f6a7b",
@@ -61,5 +61,22 @@ describe("registration rules", () => {
     for (const phone of ["", "1234", "06 12 34", "abcdefghij", "00 12 34 56 78"]) {
       expect(registrationSchema.safeParse({ ...base, phone }).success).toBe(false);
     }
+  });
+
+  it("explains that an email address has no accents", () => {
+    const r = registrationSchema.safeParse({ ...base, email: "carole.guinard@assas-université.org" });
+    expect(r.success).toBe(false);
+    if (!r.success) expect(r.error.issues[0]?.message).toContain("accent");
+    expect(registrationSchema.safeParse({ ...base, email: "carole.guinard@assas-universite.org" }).success).toBe(true);
+  });
+
+  it("newsletter: any valid address, first name and consent required", () => {
+    const ok = { firstName: "Léa", email: "Lea@Gmail.com", consent: true as const, turnstileToken: "tok" };
+    const r = newsletterSchema.safeParse(ok);
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.email).toBe("lea@gmail.com");
+    expect(newsletterSchema.safeParse({ ...ok, consent: false }).success).toBe(false);
+    expect(newsletterSchema.safeParse({ ...ok, email: "pas-un-mail" }).success).toBe(false);
+    expect(newsletterSchema.safeParse({ ...ok, firstName: "  " }).success).toBe(false);
   });
 });

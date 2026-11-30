@@ -1,13 +1,15 @@
 /**
  * Espace équipe (/equipe) : accès privé par mot de passe (secret Lovable ADMIN_PASSWORD).
- * Ajouter ou retirer un cercle, une vidéo ou un événement de la veille, et retrouver les liens utiles.
+ * Ajouter ou retirer un cercle, une vidéo ou un événement de la veille, envoyer des mailings
+ * personnalisés et retrouver les liens utiles.
  * Page exclue de Google (noindex + robots.txt). Mode d'emploi : outils/espace-equipe.md.
  */
 import { useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BarChart3, ExternalLink, LogOut, Rocket, Sheet, Trash2 } from "lucide-react";
+import { BarChart3, ExternalLink, Eye, EyeOff, LogOut, Megaphone, Pencil, Rocket, Sheet, Trash2 } from "lucide-react";
 import {
+  adminAnnounce,
   adminAddCircle,
   adminAddEvent,
   adminAddVideo,
@@ -22,6 +24,7 @@ import { formatShortDate } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { TextAreaField, TextField } from "@/components/site/FormField";
 import { Turnstile } from "@/components/site/Turnstile";
+import { TeamMailings } from "@/components/site/TeamMailings";
 
 export const Route = createFileRoute("/equipe")({
   head: ({ match }) => ({
@@ -40,6 +43,15 @@ const COPY = defineCopy({
     loginIntro: "Accès réservé à l'équipe Pro'pulse.",
     password: "Mot de passe",
     login: "Se connecter",
+    loggingIn: "Connexion…",
+    show: "Afficher le mot de passe",
+    hide: "Masquer le mot de passe",
+    waitCaptcha: "Vérification anti-robot en cours… Réessaie dans une seconde.",
+    loginErrors: {
+      wrong: "Mot de passe incorrect. Vérifie les majuscules et les espaces (bouton « Afficher »).",
+      captcha: "La vérification anti-robot a échoué. Recharge la page et réessaie.",
+      config: "L'espace équipe n'est pas encore activé (secret ADMIN_PASSWORD manquant ou trop court).",
+    },
     notConfigured:
       "L'espace équipe n'est pas encore activé : ajouter le secret ADMIN_PASSWORD dans Lovable (voir outils/espace-equipe.md).",
     logout: "Se déconnecter",
@@ -56,6 +68,13 @@ const COPY = defineCopy({
     events: "Veille « À ne pas rater »",
     empty: "Rien pour l'instant.",
     remove: "Retirer",
+    edit: "Modifier",
+    announce: "Annoncer",
+    confirmAnnounce: (title: string) =>
+      `Envoyer un e-mail à tous les abonnés de la newsletter pour « ${title} » ?\n\nLe cercle doit déjà être publié sur le site (Lovable → Publier), sinon le lien de l'e-mail ne marchera pas.`,
+    editing: (title: string) => `Modifier « ${title} »`,
+    save: "Enregistrer les modifications",
+    cancel: "Annuler",
     confirmRemove: (t: string) => `Retirer « ${t} » du site ?`,
     add: "Ajouter",
     sending: "Enregistrement…",
@@ -64,6 +83,7 @@ const COPY = defineCopy({
       title: "Titre",
       date: "Date",
       time: "Heure (Paris)",
+      endDate: "Dernier jour (si l'événement dure plusieurs jours)",
       location: "Lieu",
       locationHint: "Ex. : Un bar vers Châtelet (adresse envoyée aux participants)",
       sector: "Secteur",
@@ -94,6 +114,15 @@ const COPY = defineCopy({
     loginIntro: "Restricted to the Pro'pulse team.",
     password: "Password",
     login: "Log in",
+    loggingIn: "Logging in…",
+    show: "Show password",
+    hide: "Hide password",
+    waitCaptcha: "Anti-bot check in progress… Try again in a second.",
+    loginErrors: {
+      wrong: "Wrong password. Check capital letters and spaces (“Show” button).",
+      captcha: "The anti-bot check failed. Reload the page and try again.",
+      config: "The team area isn't enabled yet (ADMIN_PASSWORD secret missing or too short).",
+    },
     notConfigured:
       "The team area isn't enabled yet: add the ADMIN_PASSWORD secret in Lovable (see outils/espace-equipe.md).",
     logout: "Log out",
@@ -110,6 +139,13 @@ const COPY = defineCopy({
     events: "Events watch",
     empty: "Nothing yet.",
     remove: "Remove",
+    edit: "Edit",
+    announce: "Announce",
+    confirmAnnounce: (title: string) =>
+      `Email all newsletter subscribers about “${title}”?\n\nThe circle must already be published on the site (Lovable → Publish), otherwise the link in the email won't work.`,
+    editing: (title: string) => `Edit “${title}”`,
+    save: "Save changes",
+    cancel: "Cancel",
     confirmRemove: (t: string) => `Remove “${t}” from the site?`,
     add: "Add",
     sending: "Saving…",
@@ -118,6 +154,7 @@ const COPY = defineCopy({
       title: "Title",
       date: "Date",
       time: "Time (Paris)",
+      endDate: "Last day (if the event lasts several days)",
       location: "Venue",
       locationHint: "E.g.: A bar near Châtelet (address sent to participants)",
       sector: "Field",
@@ -166,6 +203,7 @@ function Login({ configured, t }: { configured: boolean; t: Copy }) {
   const router = useRouter();
   const login = useServerFn(adminLogin);
   const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [widgetKey, setWidgetKey] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -175,14 +213,16 @@ function Login({ configured, t }: { configured: boolean; t: Copy }) {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!token) return;
+    if (!password) return;
+    // Le jeton anti-robot arrive parfois une seconde après l'affichage de la page.
+    if (!token) return setError(t.waitCaptcha);
     setPending(true);
     setError(null);
     try {
       const res = await login({ data: { password, turnstileToken: token } });
       if (res.ok) await router.invalidate();
       else {
-        setError(res.error);
+        setError(t.loginErrors[res.code]);
         setToken(null);
         setWidgetKey((k) => k + 1);
       }
@@ -196,23 +236,36 @@ function Login({ configured, t }: { configured: boolean; t: Copy }) {
   return (
     <form onSubmit={onSubmit} className="mt-8 max-w-md space-y-5 rounded-2xl bg-brand-white p-6 ring-1 ring-border">
       <p className="text-brand-ink">{t.loginIntro}</p>
-      <TextField
-        id="admin-password"
-        type="password"
-        label={t.password}
-        autoComplete="current-password"
-        required
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
+      <div className="space-y-2">
+        <TextField
+          id="admin-password"
+          type={show ? "text" : "password"}
+          label={t.password}
+          autoComplete="current-password"
+          autoCapitalize="none"
+          spellCheck={false}
+          required
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setError(null);
+          }}
+          error={error ?? undefined}
+        />
+        <button
+          type="button"
+          onClick={() => setShow((s) => !s)}
+          aria-pressed={show}
+          aria-controls="admin-password"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline"
+        >
+          {show ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+          {show ? t.hide : t.show}
+        </button>
+      </div>
       <Turnstile key={widgetKey} onToken={setToken} />
-      {error && (
-        <p role="alert" className="text-sm font-semibold text-destructive">
-          {error}
-        </p>
-      )}
-      <Button type="submit" disabled={pending || !token || !password}>
-        {t.login}
+      <Button type="submit" disabled={pending || !password}>
+        {pending ? t.loggingIn : t.login}
       </Button>
     </form>
   );
@@ -280,15 +333,31 @@ function Dashboard({ state, t }: { state: LoggedState; t: Copy }) {
         </ul>
       </section>
 
-      <Section title={t.circles} kind="cercles" items={state.cercles} t={t} onDone={done}>
-        <CircleForm t={t} onDone={done} disabled={!state.github} />
-      </Section>
-      <Section title={t.videos} kind="actualites" items={state.actualites} t={t} onDone={done}>
-        <VideoForm t={t} onDone={done} disabled={!state.github} />
-      </Section>
-      <Section title={t.events} kind="evenements" items={state.evenements} t={t} onDone={done}>
-        <EventForm t={t} onDone={done} disabled={!state.github} />
-      </Section>
+      <Section
+        title={t.circles}
+        kind="cercles"
+        items={state.cercles}
+        t={t}
+        onDone={done}
+        renderForm={(p) => <CircleForm t={t} onDone={done} disabled={!state.github} {...p} />}
+      />
+      <TeamMailings circles={state.cercles} onDone={done} />
+      <Section
+        title={t.videos}
+        kind="actualites"
+        items={state.actualites}
+        t={t}
+        onDone={done}
+        renderForm={(p) => <VideoForm t={t} onDone={done} disabled={!state.github} {...p} />}
+      />
+      <Section
+        title={t.events}
+        kind="evenements"
+        items={state.evenements}
+        t={t}
+        onDone={done}
+        renderForm={(p) => <EventForm t={t} onDone={done} disabled={!state.github} {...p} />}
+      />
     </div>
   );
 }
@@ -308,46 +377,93 @@ function QuickLink({ href, icon, label }: { href: string; icon: ReactNode; label
   );
 }
 
+type Item = { id: string; title: string; date: string; raw: string };
+/** Ce que reçoit un formulaire : valeurs de départ et identifiant en cas de modification. */
+type FormMode = { init?: Init; editId?: string; onSaved: () => void };
+
 function Section({
   title,
   kind,
   items,
   t,
   onDone,
-  children,
+  renderForm,
 }: {
   title: string;
   kind: "cercles" | "actualites" | "evenements";
-  items: { id: string; title: string; date: string }[];
+  items: Item[];
   t: Copy;
   onDone: (r: AdminResult) => void;
-  children: ReactNode;
+  renderForm: (mode: FormMode) => ReactNode;
 }) {
   const lang = useLang();
   const remove = useServerFn(adminRemove);
+  const announce = useServerFn(adminAnnounce);
   const [busy, setBusy] = useState<string | null>(null);
-  const [open, setOpen] = useState(false);
+  // null : fermé ; "add" : ajout ; Item : modification de cet élément.
+  const [mode, setMode] = useState<null | "add" | Item>(null);
+  const close = () => setMode(null);
   return (
     <section className="rounded-2xl bg-brand-white p-6 ring-1 ring-border">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-2xl">{title}</h2>
-        <Button size="sm" variant={open ? "outline" : "default"} onClick={() => setOpen((o) => !o)}>
-          {open ? "×" : `+ ${t.add}`}
+        <Button size="sm" variant={mode ? "outline" : "default"} onClick={() => setMode(mode ? null : "add")}>
+          {mode ? t.cancel : `+ ${t.add}`}
         </Button>
       </div>
-      {open && <div className="mt-6 border-t border-border pt-6">{children}</div>}
+      {mode && (
+        <div className="mt-6 border-t border-border pt-6">
+          {mode !== "add" && <h3 className="mb-4 text-lg">{t.editing(mode.title)}</h3>}
+          <div key={mode === "add" ? "add" : mode.id}>
+            {renderForm(
+              mode === "add" ? { onSaved: close } : { init: flatten(mode.raw), editId: mode.id, onSaved: close },
+            )}
+          </div>
+        </div>
+      )}
       {items.length === 0 ? (
         <p className="mt-4 text-sm text-brand-ink">{t.empty}</p>
       ) : (
         <ul className="mt-4 divide-y divide-border">
           {items.map((it) => (
-            <li key={it.id} className="flex items-center gap-3 py-3">
+            <li key={it.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
               <span className="w-20 shrink-0 text-xs font-semibold text-brand-ink">
                 {formatShortDate(it.date.length === 10 ? `${it.date}T12:00:00+01:00` : it.date, lang)}
                 {" "}
                 {it.date.slice(0, 4)}
               </span>
               <span className="min-w-0 flex-1 truncate">{it.title}</span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  setMode(it);
+                  // Remonte au formulaire, affiché en haut de la section.
+                  e.currentTarget.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-brand-blue hover:bg-brand-mist"
+              >
+                <Pencil className="size-4" aria-hidden="true" /> {t.edit}
+              </button>
+              {kind === "cercles" && (
+                <button
+                  type="button"
+                  disabled={busy !== null}
+                  onClick={async () => {
+                    if (!window.confirm(t.confirmAnnounce(it.title))) return;
+                    setBusy(it.id);
+                    try {
+                      onDone(await announce({ data: { id: it.id } }));
+                    } catch {
+                      onDone({ ok: false, error: t.network });
+                    } finally {
+                      setBusy(null);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-brand-blue hover:bg-brand-mist disabled:opacity-50"
+                >
+                  <Megaphone className="size-4" aria-hidden="true" /> {t.announce}
+                </button>
+              )}
               <button
                 type="button"
                 disabled={busy !== null}
@@ -377,13 +493,21 @@ function Section({
 /* ---------------------------------------------------------------- Formulaires */
 
 /** Champs d'un formulaire → objet, et envoi avec gestion d'erreur commune. */
-function useSubmit<T>(fn: (args: { data: T }) => Promise<AdminResult>, onDone: (r: AdminResult) => void, t: Copy) {
+function useSubmit<T>(
+  fn: (args: { data: T }) => Promise<AdminResult>,
+  onDone: (r: AdminResult) => void,
+  t: Copy,
+  onSaved?: () => void,
+) {
   const [pending, setPending] = useState(false);
   const submit = async (data: T, form: HTMLFormElement) => {
     setPending(true);
     try {
       const res = await fn({ data });
-      if (res.ok) form.reset();
+      if (res.ok) {
+        form.reset();
+        onSaved?.();
+      }
       onDone(res);
     } catch (e) {
       // Erreur de validation côté serveur (zod) : on affiche le premier message.
@@ -399,29 +523,77 @@ function useSubmit<T>(fn: (args: { data: T }) => Promise<AdminResult>, onDone: (
 
 const val = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
+/** Valeurs de départ d'un formulaire (nom du champ → texte). */
+type Init = Record<string, string | undefined>;
+
+/** Entrée d'un fichier de src/data → valeurs des champs du formulaire « Modifier ». */
+function flatten(raw: string): Init {
+  const e = JSON.parse(raw) as Record<string, unknown>;
+  const str = (v: unknown) => (v === null || v === undefined || v === "" ? undefined : String(v));
+  const sp = (e["speaker"] ?? {}) as Record<string, unknown>;
+  const en = (e["en"] ?? {}) as Record<string, unknown>;
+  const start = str(e["start_at"]);
+  return {
+    title: str(e["title"]),
+    // Les dates sont enregistrées à l'heure de Paris (« 2027-01-12T18:30:00+01:00 »).
+    date: start ? start.slice(0, 10) : str(e["date"]),
+    time: start ? start.slice(11, 16) : undefined,
+    endDate: str(e["end_at"])?.slice(0, 10),
+    location: str(e["location"]),
+    sector: str(e["sector"]),
+    description: str(e["description"]),
+    capacity: str(e["capacity"]),
+    video: str(e["video"]),
+    external_url: str(e["external_url"]),
+    price: str(e["price"]),
+    why: str(e["why"]),
+    source: str(e["source"]),
+    speakerName: str(sp["name"]),
+    speakerRole: str(sp["role"]),
+    speakerBio: str(sp["bio"]),
+    enTitle: str(en["title"]),
+    enDescription: str(en["description"]),
+    enLocation: str(en["location"]),
+    enSector: str(en["sector"]),
+    enRole: str(en["speaker_role"]),
+    enBio: str(en["speaker_bio"]),
+  };
+}
+
 function Grid({ children }: { children: ReactNode }) {
   return <div className="grid gap-4 sm:grid-cols-2">{children}</div>;
 }
 
-function EnBlock({ t, children }: { t: Copy; children: ReactNode }) {
+function EnBlock({ t, children, open }: { t: Copy; children: ReactNode; open?: boolean }) {
   return (
-    <details className="rounded-xl bg-brand-mist p-4">
+    <details className="rounded-xl bg-brand-mist p-4" open={open}>
       <summary className="cursor-pointer text-sm font-semibold">{t.optionalEn}</summary>
       <div className="mt-4 space-y-4">{children}</div>
     </details>
   );
 }
 
-function SubmitRow({ pending, disabled, t }: { pending: boolean; disabled: boolean; t: Copy }) {
+function SubmitRow({ pending, disabled, t, edit }: { pending: boolean; disabled: boolean; t: Copy; edit?: boolean }) {
   return (
     <Button type="submit" disabled={pending || disabled}>
-      {pending ? t.sending : t.add}
+      {pending ? t.sending : edit ? t.save : t.add}
     </Button>
   );
 }
 
-function CircleForm({ t, onDone, disabled }: { t: Copy; onDone: (r: AdminResult) => void; disabled: boolean }) {
-  const { pending, submit } = useSubmit(useServerFn(adminAddCircle), onDone, t);
+/** Le formulaire a-t-il déjà une version anglaise (pour l'ouvrir d'office en modification) ? */
+const hasEn = (init?: Init) => Boolean(init && Object.entries(init).some(([k, v]) => k.startsWith("en") && v));
+
+function CircleForm({
+  t,
+  onDone,
+  disabled,
+  init,
+  editId,
+  onSaved,
+}: { t: Copy; onDone: (r: AdminResult) => void; disabled: boolean } & FormMode) {
+  const { pending, submit } = useSubmit(useServerFn(adminAddCircle), onDone, t, onSaved);
+  const d = (k: string) => init?.[k];
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -437,6 +609,7 @@ function CircleForm({ t, onDone, disabled }: { t: Copy; onDone: (r: AdminResult)
     }
     await submit(
       {
+        editId,
         title: val(f, "title"),
         date: val(f, "date"),
         time: val(f, "time"),
@@ -462,45 +635,53 @@ function CircleForm({ t, onDone, disabled }: { t: Copy; onDone: (r: AdminResult)
   }
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <TextField id="c-title" name="title" label={t.f.title} required />
+      <TextField id="c-title" name="title" defaultValue={d("title")} label={t.f.title} required />
       <Grid>
-        <TextField id="c-date" name="date" type="date" label={t.f.date} required />
-        <TextField id="c-time" name="time" type="time" label={t.f.time} required defaultValue="18:30" />
+        <TextField id="c-date" name="date" defaultValue={d("date")} type="date" label={t.f.date} required />
+        <TextField id="c-time" name="time" type="time" label={t.f.time} required defaultValue={d("time") ?? "18:30"} />
       </Grid>
-      <TextField id="c-location" name="location" label={t.f.location} hint={t.f.locationHint} required />
+      <TextField id="c-location" name="location" defaultValue={d("location")} label={t.f.location} hint={t.f.locationHint} required />
       <Grid>
-        <TextField id="c-sector" name="sector" label={t.f.sector} optional />
-        <TextField id="c-capacity" name="capacity" type="number" min={1} max={100} label={t.f.capacity} optional />
+        <TextField id="c-sector" name="sector" defaultValue={d("sector")} label={t.f.sector} optional />
+        <TextField id="c-capacity" name="capacity" defaultValue={d("capacity")} type="number" min={1} max={100} label={t.f.capacity} optional />
       </Grid>
-      <TextAreaField id="c-description" name="description" label={t.f.description} required maxLength={3000} />
+      <TextAreaField id="c-description" name="description" defaultValue={d("description")} label={t.f.description} required maxLength={3000} />
       <Grid>
-        <TextField id="c-speakerName" name="speakerName" label={t.f.speakerName} optional />
-        <TextField id="c-speakerRole" name="speakerRole" label={t.f.speakerRole} optional />
+        <TextField id="c-speakerName" name="speakerName" defaultValue={d("speakerName")} label={t.f.speakerName} optional />
+        <TextField id="c-speakerRole" name="speakerRole" defaultValue={d("speakerRole")} label={t.f.speakerRole} optional />
       </Grid>
-      <TextAreaField id="c-speakerBio" name="speakerBio" label={t.f.speakerBio} optional maxLength={600} />
+      <TextAreaField id="c-speakerBio" name="speakerBio" defaultValue={d("speakerBio")} label={t.f.speakerBio} optional maxLength={600} />
       <div className="space-y-1.5">
         <label htmlFor="c-photo" className="block text-sm font-semibold">
           {t.f.photo}
         </label>
         <input id="c-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" className="text-sm" />
       </div>
-      <EnBlock t={t}>
-        <TextField id="c-enTitle" name="enTitle" label={t.f.enTitle} optional />
-        <TextAreaField id="c-enDescription" name="enDescription" label={t.f.enDescription} optional maxLength={3000} />
+      <EnBlock t={t} open={hasEn(init)}>
+        <TextField id="c-enTitle" name="enTitle" defaultValue={d("enTitle")} label={t.f.enTitle} optional />
+        <TextAreaField id="c-enDescription" name="enDescription" defaultValue={d("enDescription")} label={t.f.enDescription} optional maxLength={3000} />
         <Grid>
-          <TextField id="c-enLocation" name="enLocation" label={t.f.enLocation} optional />
-          <TextField id="c-enSector" name="enSector" label={t.f.enSector} optional />
+          <TextField id="c-enLocation" name="enLocation" defaultValue={d("enLocation")} label={t.f.enLocation} optional />
+          <TextField id="c-enSector" name="enSector" defaultValue={d("enSector")} label={t.f.enSector} optional />
         </Grid>
-        <TextField id="c-enRole" name="enRole" label={t.f.enRole} optional />
-        <TextAreaField id="c-enBio" name="enBio" label={t.f.enBio} optional maxLength={600} />
+        <TextField id="c-enRole" name="enRole" defaultValue={d("enRole")} label={t.f.enRole} optional />
+        <TextAreaField id="c-enBio" name="enBio" defaultValue={d("enBio")} label={t.f.enBio} optional maxLength={600} />
       </EnBlock>
-      <SubmitRow pending={pending} disabled={disabled} t={t} />
+      <SubmitRow pending={pending} disabled={disabled} t={t} edit={Boolean(editId)} />
     </form>
   );
 }
 
-function VideoForm({ t, onDone, disabled }: { t: Copy; onDone: (r: AdminResult) => void; disabled: boolean }) {
-  const { pending, submit } = useSubmit(useServerFn(adminAddVideo), onDone, t);
+function VideoForm({
+  t,
+  onDone,
+  disabled,
+  init,
+  editId,
+  onSaved,
+}: { t: Copy; onDone: (r: AdminResult) => void; disabled: boolean } & FormMode) {
+  const { pending, submit } = useSubmit(useServerFn(adminAddVideo), onDone, t, onSaved);
+  const d = (k: string) => init?.[k];
   return (
     <form
       onSubmit={async (e) => {
@@ -509,7 +690,8 @@ function VideoForm({ t, onDone, disabled }: { t: Copy; onDone: (r: AdminResult) 
         const f = new FormData(form);
         await submit(
           {
-            title: val(f, "title"),
+            editId,
+        title: val(f, "title"),
             date: val(f, "date"),
             video: val(f, "video"),
             description: val(f, "description"),
@@ -522,7 +704,7 @@ function VideoForm({ t, onDone, disabled }: { t: Copy; onDone: (r: AdminResult) 
       }}
       className="space-y-4"
     >
-      <TextField id="v-title" name="title" label={t.f.title} required />
+      <TextField id="v-title" name="title" defaultValue={d("title")} label={t.f.title} required />
       <Grid>
         <TextField
           id="v-date"
@@ -530,27 +712,35 @@ function VideoForm({ t, onDone, disabled }: { t: Copy; onDone: (r: AdminResult) 
           type="date"
           label={t.f.date}
           required
-          defaultValue={new Date().toISOString().slice(0, 10)}
+          defaultValue={d("date") ?? new Date().toISOString().slice(0, 10)}
         />
-        <TextField id="v-video" name="video" type="url" label={t.f.video} required />
+        <TextField id="v-video" name="video" defaultValue={d("video")} type="url" label={t.f.video} required />
       </Grid>
-      <TextAreaField id="v-description" name="description" label={t.f.description} optional maxLength={2000} />
+      <TextAreaField id="v-description" name="description" defaultValue={d("description")} label={t.f.description} optional maxLength={2000} />
       <Grid>
-        <TextField id="v-speakerName" name="speakerName" label={t.f.speakerName} optional />
-        <TextField id="v-speakerRole" name="speakerRole" label={t.f.speakerRole} optional />
+        <TextField id="v-speakerName" name="speakerName" defaultValue={d("speakerName")} label={t.f.speakerName} optional />
+        <TextField id="v-speakerRole" name="speakerRole" defaultValue={d("speakerRole")} label={t.f.speakerRole} optional />
       </Grid>
-      <EnBlock t={t}>
-        <TextField id="v-enTitle" name="enTitle" label={t.f.enTitle} optional />
-        <TextAreaField id="v-enDescription" name="enDescription" label={t.f.enDescription} optional maxLength={2000} />
-        <TextField id="v-enRole" name="enRole" label={t.f.enRole} optional />
+      <EnBlock t={t} open={hasEn(init)}>
+        <TextField id="v-enTitle" name="enTitle" defaultValue={d("enTitle")} label={t.f.enTitle} optional />
+        <TextAreaField id="v-enDescription" name="enDescription" defaultValue={d("enDescription")} label={t.f.enDescription} optional maxLength={2000} />
+        <TextField id="v-enRole" name="enRole" defaultValue={d("enRole")} label={t.f.enRole} optional />
       </EnBlock>
-      <SubmitRow pending={pending} disabled={disabled} t={t} />
+      <SubmitRow pending={pending} disabled={disabled} t={t} edit={Boolean(editId)} />
     </form>
   );
 }
 
-function EventForm({ t, onDone, disabled }: { t: Copy; onDone: (r: AdminResult) => void; disabled: boolean }) {
-  const { pending, submit } = useSubmit(useServerFn(adminAddEvent), onDone, t);
+function EventForm({
+  t,
+  onDone,
+  disabled,
+  init,
+  editId,
+  onSaved,
+}: { t: Copy; onDone: (r: AdminResult) => void; disabled: boolean } & FormMode) {
+  const { pending, submit } = useSubmit(useServerFn(adminAddEvent), onDone, t, onSaved);
+  const d = (k: string) => init?.[k];
   return (
     <form
       onSubmit={async (e) => {
@@ -559,9 +749,11 @@ function EventForm({ t, onDone, disabled }: { t: Copy; onDone: (r: AdminResult) 
         const f = new FormData(form);
         await submit(
           {
-            title: val(f, "title"),
+            editId,
+        title: val(f, "title"),
             date: val(f, "date"),
             time: val(f, "time"),
+            endDate: val(f, "endDate"),
             location: val(f, "location"),
             sector: val(f, "sector"),
             description: val(f, "description"),
@@ -581,31 +773,32 @@ function EventForm({ t, onDone, disabled }: { t: Copy; onDone: (r: AdminResult) 
       }}
       className="space-y-4"
     >
-      <TextField id="e-title" name="title" label={t.f.title} required />
-      <TextField id="e-enTitle" name="enTitle" label={t.f.enTitleRequired} required />
+      <TextField id="e-title" name="title" defaultValue={d("title")} label={t.f.title} required />
+      <TextField id="e-enTitle" name="enTitle" defaultValue={d("enTitle")} label={t.f.enTitleRequired} required />
       <Grid>
-        <TextField id="e-date" name="date" type="date" label={t.f.date} required />
-        <TextField id="e-time" name="time" type="time" label={t.f.time} required defaultValue="10:00" />
+        <TextField id="e-date" name="date" defaultValue={d("date")} type="date" label={t.f.date} required />
+        <TextField id="e-time" name="time" type="time" label={t.f.time} required defaultValue={d("time") ?? "10:00"} />
       </Grid>
+      <TextField id="e-endDate" name="endDate" defaultValue={d("endDate")} type="date" label={t.f.endDate} optional />
       <Grid>
-        <TextField id="e-location" name="location" label={t.f.location} required />
-        <TextField id="e-sector" name="sector" label={t.f.sector} optional />
+        <TextField id="e-location" name="location" defaultValue={d("location")} label={t.f.location} required />
+        <TextField id="e-sector" name="sector" defaultValue={d("sector")} label={t.f.sector} optional />
       </Grid>
-      <TextAreaField id="e-description" name="description" label={t.f.description} required maxLength={1000} />
-      <TextField id="e-url" name="external_url" type="url" label={t.f.url} required />
-      <TextField id="e-source" name="source" label={t.f.source} required />
+      <TextAreaField id="e-description" name="description" defaultValue={d("description")} label={t.f.description} required maxLength={1000} />
+      <TextField id="e-url" name="external_url" defaultValue={d("external_url")} type="url" label={t.f.url} required />
+      <TextField id="e-source" name="source" defaultValue={d("source")} label={t.f.source} required />
       <Grid>
-        <TextField id="e-price" name="price" label={t.f.price} optional />
-        <TextField id="e-why" name="why" label={t.f.why} optional />
+        <TextField id="e-price" name="price" defaultValue={d("price")} label={t.f.price} optional />
+        <TextField id="e-why" name="why" defaultValue={d("why")} label={t.f.why} optional />
       </Grid>
-      <EnBlock t={t}>
-        <TextAreaField id="e-enDescription" name="enDescription" label={t.f.enDescription} optional maxLength={1000} />
+      <EnBlock t={t} open={hasEn(init)}>
+        <TextAreaField id="e-enDescription" name="enDescription" defaultValue={d("enDescription")} label={t.f.enDescription} optional maxLength={1000} />
         <Grid>
-          <TextField id="e-enLocation" name="enLocation" label={t.f.enLocation} optional />
-          <TextField id="e-enSector" name="enSector" label={t.f.enSector} optional />
+          <TextField id="e-enLocation" name="enLocation" defaultValue={d("enLocation")} label={t.f.enLocation} optional />
+          <TextField id="e-enSector" name="enSector" defaultValue={d("enSector")} label={t.f.enSector} optional />
         </Grid>
       </EnBlock>
-      <SubmitRow pending={pending} disabled={disabled} t={t} />
+      <SubmitRow pending={pending} disabled={disabled} t={t} edit={Boolean(editId)} />
     </form>
   );
 }

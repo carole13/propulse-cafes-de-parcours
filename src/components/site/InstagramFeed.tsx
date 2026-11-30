@@ -1,33 +1,32 @@
 /**
- * Section « Retrouve-nous sur Instagram » de l'accueil : grille des dernières publications.
+ * Section Instagram de l'accueil : les 4 dernières publications, présentation sobre (charte « pro »).
  * Masquée tant que le flux n'est pas configuré ou ne renvoie rien (aucun trou sur la page).
  */
 import { useQuery } from "@tanstack/react-query";
-import { Copy, Instagram, Play } from "lucide-react";
+import { ArrowUpRight, Copy, Instagram, Play } from "lucide-react";
 import { instagramQuery } from "@/lib/queries";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/brand";
-import { buttonVariants } from "@/components/ui/button";
 import { defineCopy, useCopy } from "@/lib/i18n";
-import { Emph, Logo } from "./Brand";
 
 const COPY = defineCopy({
   fr: {
     eyebrow: "Instagram",
-    title: "Retrouve-nous sur",
-    onIg: "sur Instagram (nouvel onglet)",
+    title: "Les coulisses des cercles",
+    see: "Voir le compte",
     kinds: { video: "Vidéo", carousel: "Carrousel", image: "Photo" },
     newTab: "(nouvel onglet)",
-    follow: "Suivre",
   },
   en: {
     eyebrow: "Instagram",
-    title: "Find us on",
-    onIg: "on Instagram (new tab)",
+    title: "Behind the scenes",
+    see: "See the account",
     kinds: { video: "Video", carousel: "Carousel", image: "Photo" },
     newTab: "(new tab)",
-    follow: "Follow",
   },
 });
+
+/** Nombre de publications affichées : 4 suffisent, la grille reste calme et lisible. */
+const MAX_POSTS = 4;
 
 export function InstagramFeed() {
   const { data: posts = [] } = useQuery(instagramQuery);
@@ -36,33 +35,36 @@ export function InstagramFeed() {
 
   return (
     <section aria-labelledby="instagram-title" className="container-page pt-16 md:pt-24">
-      <h2 id="instagram-title" className="text-3xl md:text-5xl">
-        {t.title} <Emph>Instagram</Emph>
-      </h2>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow text-brand-ink">{t.eyebrow}</p>
+          <h2 id="instagram-title" className="mt-3 text-3xl md:text-4xl">
+            {t.title}
+          </h2>
+        </div>
+        <a
+          href={INSTAGRAM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 text-sm font-bold text-brand-blue underline-offset-4 hover:underline"
+        >
+          <Instagram className="size-4" aria-hidden="true" />
+          {INSTAGRAM_HANDLE}
+          <ArrowUpRight className="size-4" aria-hidden="true" />
+          <span className="sr-only">
+            {t.see} {t.newTab}
+          </span>
+        </a>
+      </div>
 
-      <a
-        href={INSTAGRAM_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group mt-8 inline-flex items-center gap-4"
-      >
-        <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-blue p-3 md:size-20">
-          <Logo className="h-auto w-full" />
-        </span>
-        <span className="text-lg font-extrabold group-hover:underline md:text-xl">
-          {INSTAGRAM_HANDLE.replace("@", "")}
-          <span className="sr-only"> {t.onIg}</span>
-        </span>
-      </a>
-
-      <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-6">
-        {posts.map((p) => (
+      <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        {posts.slice(0, MAX_POSTS).map((p) => (
           <li key={p.id} className="reveal">
             <a
               href={p.permalink}
               target="_blank"
               rel="noopener noreferrer"
-              className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-brand-mist"
+              className="group relative block aspect-square overflow-hidden rounded-lg bg-brand-mist ring-1 ring-border"
             >
               <img
                 src={p.imageUrl}
@@ -71,27 +73,14 @@ export function InstagramFeed() {
                 height={p.height ?? undefined}
                 loading="lazy"
                 decoding="async"
-                className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="size-full object-cover transition-opacity duration-300 group-hover:opacity-85"
               />
-              {/* Voile bleu au survol, comme un aplat de la charte */}
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 bg-brand-blue/0 transition-colors group-hover:bg-brand-blue/25"
-              />
-              {p.kind === "carousel" && (
-                <Copy
-                  aria-hidden="true"
-                  className="absolute right-3 top-3 size-6 text-brand-white drop-shadow-md"
-                />
-              )}
-              {p.kind === "video" && (
+              {p.kind !== "image" && (
                 <span
                   aria-hidden="true"
-                  className="absolute inset-0 flex items-center justify-center"
+                  className="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-brand-night/60 text-brand-white"
                 >
-                  <span className="flex size-14 items-center justify-center rounded-full bg-brand-white/90 text-brand-blue shadow-lg">
-                    <Play className="ml-1 size-6 fill-current" />
-                  </span>
+                  {p.kind === "video" ? <Play className="ml-0.5 size-3.5 fill-current" /> : <Copy className="size-3.5" />}
                 </span>
               )}
               <span className="sr-only">
@@ -101,16 +90,6 @@ export function InstagramFeed() {
           </li>
         ))}
       </ul>
-
-      <a
-        href={INSTAGRAM_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={buttonVariants({ size: "lg", className: "mt-8" })}
-      >
-        <Instagram aria-hidden="true" /> {t.follow} {INSTAGRAM_HANDLE}
-        <span className="sr-only"> {t.newTab}</span>
-      </a>
     </section>
   );
 }

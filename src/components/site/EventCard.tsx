@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Calendar, MapPin } from "lucide-react";
 import type { EventRow } from "@/lib/content.functions";
-import { capitalize, formatDay, formatTime } from "@/lib/format";
+import { formatEventWhen } from "@/lib/format";
 import { defineCopy, useCopy, useLang } from "@/lib/i18n";
 import { localizeEvent } from "@/lib/localize";
 import { buttonVariants } from "@/components/ui/button";
@@ -53,7 +53,7 @@ export function EventCard({ event: raw }: { event: EventRow }) {
       <ul className="space-y-1 text-sm text-brand-ink">
         <li className="flex items-center gap-2">
           <Calendar className="size-4 shrink-0" aria-hidden="true" />
-          {capitalize(formatDay(event.start_at, lang))} · {formatTime(event.start_at, lang)}
+          {formatEventWhen(event.start_at, event.end_at, lang)}
         </li>
         {event.location && (
           <li className="flex items-start gap-2">

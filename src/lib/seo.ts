@@ -43,17 +43,27 @@ export const SITE_JSON_LD = {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organisation`,
       name: BRAND_NAME,
+      // Orthographes que les gens tapent (sans apostrophe, en deux mots…).
+      alternateName: ["Propulse", "Pro pulse", "Propulse Students", "Pro'pulse Students"],
       url: `${SITE_URL}/`,
-      logo: `${SITE_URL}/favicon.png`,
+      logo: `${SITE_URL}/logo-blue.png`,
       image: `${SITE_URL}/og-propulse.jpg`,
       description: SITE_DESCRIPTION,
+      slogan: "Un parcours atypique peut te propulser.",
       email: CONTACT_EMAIL,
       sameAs: [INSTAGRAM_URL],
       areaServed: { "@type": "City", name: "Paris" },
-      parentOrganization: {
-        "@type": "CollegeOrUniversity",
-        name: "Université Paris-Panthéon-Assas",
-      },
+      // Un projet étudiant pour les étudiants (de toutes les écoles), né à Assas.
+      audience: { "@type": "EducationalAudience", educationalRole: "student" },
+      knowsAbout: [
+        "orientation professionnelle",
+        "choisir son métier",
+        "rencontres entre étudiants et professionnels",
+        "insertion professionnelle des étudiants",
+        "parcours atypiques",
+        "réseau professionnel étudiant",
+      ],
+      foundingLocation: "Université Paris-Panthéon-Assas, Master UNIC (communication)",
     },
     {
       "@type": "WebSite",
@@ -95,6 +105,7 @@ export function circleJsonLd(c: CircleForJsonLd) {
     image: [absoluteUrl(c.image ?? "/og-propulse.jpg")],
     url: absoluteUrl(c.path),
     organizer: { "@type": "Organization", name: BRAND_NAME, url: `${SITE_URL}/` },
+    audience: { "@type": "EducationalAudience", educationalRole: "student" },
     ...(c.speaker_name
       ? {
           performer: {

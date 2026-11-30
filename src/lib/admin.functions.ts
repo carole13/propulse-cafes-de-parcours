@@ -10,7 +10,7 @@ import { z } from "zod";
 import { circleSchema } from "./circles-file";
 import { externalEventSchema } from "./external-events";
 import { newsSchema, parseVideoUrl } from "./actualites";
-import { parisIso, sitemapAdd, sitemapRemove, slugify, uniqueId } from "./admin-utils";
+import { mergeEdit, parisIso, sitemapAdd, sitemapRemove, slugify, uniqueId } from "./admin-utils";
 
 const FILES = {
   cercles: "src/data/cercles.json",
@@ -45,22 +45,21 @@ async function verifyTurnstile(token: string): Promise<boolean> {
 
 /* ---------------------------------------------------------------- Connexion */
 
+/** Le `code` permet d'afficher le message d'erreur dans la langue du site. */
+export type LoginResult = { ok: true } | { ok: false; code: "config" | "captcha" | "wrong" };
+
 export const adminLogin = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ password: z.string().min(1).max(200), turnstileToken: z.string().min(1) }).parse(d))
-  .handler(async ({ data }): Promise<AdminResult> => {
+  .handler(async ({ data }): Promise<LoginResult> => {
     const auth = await import("./admin-auth.server");
-    if (!auth.adminConfigured()) {
-      return { ok: false, error: "L'espace équipe n'est pas encore activé (secret ADMIN_PASSWORD manquant dans Lovable)." };
-    }
-    if (!(await verifyTurnstile(data.turnstileToken))) {
-      return { ok: false, error: "La vérification anti-robot a échoué. Réessaie." };
-    }
+    if (!auth.adminConfigured()) return { ok: false, code: "config" };
+    if (!(await verifyTurnstile(data.turnstileToken))) return { ok: false, code: "captcha" };
     if (!(await auth.checkPassword(data.password))) {
       await new Promise((r) => setTimeout(r, 800)); // ralentit les essais en série
-      return { ok: false, error: "Mot de passe incorrect." };
+      return { ok: false, code: "wrong" };
     }
     await auth.openSession();
-    return { ok: true, message: "Connecté·e" };
+    return { ok: true };
   });
 
 export const adminLogout = createServerFn({ method: "POST" }).handler(async () => {
@@ -71,7 +70,8 @@ export const adminLogout = createServerFn({ method: "POST" }).handler(async () =
 
 /* ---------------------------------------------------------------- Lecture */
 
-type Listed = { id: string; title: string; date: string };
+/** `raw` : l'entrée complète (JSON), pour préremplir le formulaire « Modifier ». */
+type Listed = { id: string; title: string; date: string; raw: string };
 export type AdminState =
   | { loggedIn: false; configured: boolean }
   | {
@@ -96,6 +96,7 @@ const toListed = (kind: Kind, e: Record<string, unknown>): Listed => ({
   id: String(e["id"]),
   title: String(e["title"]),
   date: String(kind === "actualites" ? e["date"] : e["start_at"]),
+  raw: JSON.stringify(e),
 });
 
 export const getAdminState = createServerFn({ method: "GET" }).handler(async (): Promise<AdminState> => {
@@ -132,12 +133,20 @@ export const getAdminState = createServerFn({ method: "GET" }).handler(async ():
 
 function githubError(e: unknown): AdminResult {
   const status = (e as { status?: number }).status;
-  console.error("Espace équipe : GitHub", e);
+  // Le code (401, 403, 404…) est écrit en clair dans les logs Lovable pour le diagnostic.
+  console.error(`Espace équipe : GitHub a répondu ${status ?? "sans code"}`, e);
   if (status === 409 || status === 422) {
     return { ok: false, error: "Le fichier a changé entre-temps. Recharge la page et réessaie." };
   }
-  if (status === 401 || status === 403 || status === 404) {
-    return { ok: false, error: "GitHub refuse l'accès : vérifie le secret GITHUB_TOKEN (Contents en lecture et écriture)." };
+  // Message précis selon la réponse de GitHub, pour savoir quoi corriger dans le jeton.
+  if (status === 401) {
+    return { ok: false, error: "GitHub refuse le jeton (401) : GITHUB_TOKEN est faux, expiré ou mal copié. Recrée-le et recolle-le dans Lovable, puis Publier." };
+  }
+  if (status === 403) {
+    return { ok: false, error: "GitHub refuse l'écriture (403) : dans le jeton, Contents doit être sur « Read and write » (pas « Read-only »)." };
+  }
+  if (status === 404) {
+    return { ok: false, error: "GitHub ne trouve pas le dépôt (404) : dans le jeton, Repository access doit inclure propulse-cafes-de-parcours." };
   }
   return { ok: false, error: "Enregistrement impossible pour le moment. Réessaie dans un instant." };
 }
@@ -150,20 +159,30 @@ async function appendEntry(
   validate: (entry: Record<string, unknown>) => { success: boolean; error?: z.ZodError },
   label: string,
   sitemapPath?: (id: string) => string,
+  /** Identifiant de l'élément à modifier ; absent = ajout. */
+  editId?: string,
 ): Promise<AdminResult> {
   const { githubConfigured, writeFile, readFile } = await import("./github.server");
   if (!githubConfigured()) return { ok: false, error: "Secret GITHUB_TOKEN manquant dans Lovable." };
   try {
     const { list, sha } = await readJson(kind);
-    const entry = build(list.map((e) => String(e["id"])));
+    let entry = build(list.map((e) => String(e["id"])).filter((id) => id !== editId));
+    const index = editId ? list.findIndex((e) => e["id"] === editId) : -1;
+    if (editId) {
+      if (index < 0) return { ok: false, error: "Élément introuvable (retiré entre-temps ?)." };
+      entry = mergeEdit(list[index] ?? {}, entry, editId);
+    }
     const check = validate(entry);
     if (!check.success) {
       return { ok: false, error: `Donnée refusée : ${check.error?.issues.map((i) => i.message).join(", ")}` };
     }
-    list.push(entry);
+    if (editId) list[index] = entry;
+    else list.push(entry);
     list.sort((a, b) => String(a["start_at"] ?? a["date"]).localeCompare(String(b["start_at"] ?? b["date"])));
-    await writeFile(FILES[kind], `${JSON.stringify(list, null, 2)}\n`, `Espace équipe : ajoute ${label}`, sha);
-    if (sitemapPath) {
+    const verb = editId ? "modifie" : "ajoute";
+    await writeFile(FILES[kind], `${JSON.stringify(list, null, 2)}\n`, `Espace équipe : ${verb} ${label}`, sha);
+    // L'adresse d'un cercle ne change pas quand on le modifie : le plan du site ne bouge pas.
+    if (sitemapPath && !editId) {
       const map = await readFile(FILES.sitemap);
       if (map) {
         await writeFile(FILES.sitemap, sitemapAdd(map.text, sitemapPath(String(entry["id"]))),
@@ -176,11 +195,14 @@ async function appendEntry(
   }
 }
 
+const editId = z.string().regex(/^[a-z0-9-]+$/).optional();
+
 const opt = z.string().trim().max(2000).optional().transform((v) => (v ? v : undefined));
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "date invalide");
 const time = z.string().regex(/^\d{2}:\d{2}$/, "heure invalide");
 
 const circleInput = z.object({
+  editId,
   title: z.string().trim().min(1, "titre requis").max(150),
   date,
   time,
@@ -242,10 +264,12 @@ export const adminAddCircle = createServerFn({ method: "POST" })
       (e) => circleSchema.safeParse(e),
       `le cercle « ${data.title} »`,
       (id) => `/agenda/cercle-${id}`,
+      data.editId,
     );
   });
 
 const videoInput = z.object({
+  editId,
   title: z.string().trim().min(1, "titre requis").max(150),
   date,
   video: z.string().trim().refine((v) => parseVideoUrl(v) !== null, "adresse YouTube, Instagram ou TikTok non reconnue"),
@@ -275,13 +299,18 @@ export const adminAddVideo = createServerFn({ method: "POST" })
       }),
       (e) => newsSchema.safeParse(e),
       `la vidéo « ${data.title} »`,
+      undefined,
+      data.editId,
     );
   });
 
 const eventInput = z.object({
+  editId,
   title: z.string().trim().min(1, "titre requis").max(150),
   date,
   time,
+  /** Dernier jour, pour un salon sur plusieurs jours (vide sinon). */
+  endDate: z.union([date, z.literal("")]).default(""),
   location: z.string().trim().min(1, "lieu requis").max(200),
   sector: opt,
   description: z.string().trim().min(1, "description requise").max(1000),
@@ -309,6 +338,7 @@ export const adminAddEvent = createServerFn({ method: "POST" })
         title: data.title,
         description: data.description,
         start_at: parisIso(data.date, data.time),
+        ...(data.endDate > data.date ? { end_at: parisIso(data.endDate, "18:00") } : {}),
         location: data.location,
         ...(data.sector ? { sector: data.sector } : {}),
         external_url: data.external_url,
@@ -319,6 +349,8 @@ export const adminAddEvent = createServerFn({ method: "POST" })
       }),
       (e) => externalEventSchema.safeParse(e),
       `l'événement « ${data.title} »`,
+      undefined,
+      data.editId,
     );
   });
 
@@ -350,4 +382,177 @@ export const adminRemove = createServerFn({ method: "POST" })
     } catch (e) {
       return githubError(e);
     }
+  });
+
+/* ---------------------------------------------------------------- Newsletter */
+
+/**
+ * Annonce d'un cercle aux abonnés de la newsletter (e-mail envoyé depuis le Gmail du compte Pro'pulse).
+ * À faire APRÈS la publication dans Lovable, sinon le lien de l'e-mail mène à une page pas encore en ligne.
+ */
+export const adminAnnounce = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ id: z.string().regex(/^[a-z0-9-]+$/) }).parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!(await requireLogin())) return NOT_LOGGED;
+    const nl = await import("./newsletter.server");
+    if (!nl.newsletterConfigured()) {
+      return { ok: false, error: "Newsletter pas encore branchée : secrets NEWSLETTER_WEBHOOK_URL et NEWSLETTER_SECRET manquants dans Lovable." };
+    }
+    // Le cercle tel qu'il est publié sur le site (fichier embarqué), pour que l'e-mail corresponde à la page.
+    const { findFileCircle } = await import("./circles-file");
+    const circle = findFileCircle(`cercle-${data.id}`);
+    if (!circle) {
+      return { ok: false, error: "Ce cercle n'est pas encore en ligne : publie d'abord dans Lovable, puis annonce-le." };
+    }
+    if (circle.hidden) return { ok: false, error: "Ce cercle est masqué (test) : il ne peut pas être annoncé." };
+    if (new Date(circle.start_at).getTime() < Date.now()) return { ok: false, error: "Ce cercle est déjà passé." };
+    const { formatDay, formatTime, capitalize } = await import("./format");
+    const { SITE_URL } = await import("./brand");
+    const en = circle.en ?? {};
+    const text = (lang: "fr" | "en") => {
+      const title = lang === "en" ? (en.title ?? circle.title) : circle.title;
+      const location = lang === "en" ? (en.location ?? circle.location) : circle.location;
+      const when = `${capitalize(formatDay(circle.start_at, lang))}, ${formatTime(circle.start_at, lang)}`;
+      const who = circle.speaker_name
+        ? `${lang === "en" ? "With" : "Avec"} ${circle.speaker_name}${
+            (lang === "en" ? (en.speaker_role ?? circle.speaker_role) : circle.speaker_role)
+              ? `, ${lang === "en" ? (en.speaker_role ?? circle.speaker_role) : circle.speaker_role}`
+              : ""
+          }`
+        : "";
+      return lang === "en"
+        ? {
+            subject: `New Pro'pulse circle: ${title}`,
+            body: [`A new circle is coming up: ${title}.`, "", when, location ?? "", who, "", "Seats are limited."]
+              .filter((l, i, a) => l !== "" || a[i - 1] !== "")
+              .join("\n"),
+            cta: "Request your seat",
+          }
+        : {
+            subject: `Nouveau cercle Pro'pulse : ${title}`,
+            body: [`Un nouveau cercle arrive : ${title}.`, "", when, location ?? "", who, "", "Les places sont limitées."]
+              .filter((l, i, a) => l !== "" || a[i - 1] !== "")
+              .join("\n"),
+            cta: "Demander ta place",
+          };
+    };
+    const res = await nl.callNewsletter({
+      action: "announce",
+      fr: text("fr"),
+      en: text("en"),
+      url: `${SITE_URL}/agenda/cercle-${data.id}`,
+      unsubscribeBase: nl.newsletterUrl(),
+    });
+    if (res.ok === true) {
+      return { ok: true, message: `Annonce envoyée à ${res.sent ?? 0} abonné·e(s).` };
+    }
+    if (res.code === "quota") {
+      return {
+        ok: false,
+        error: `Gmail limite les envois : il reste ${res.remaining ?? 0} e-mails aujourd'hui pour ${res.needed ?? "?"} abonné·e(s). Réessaie demain.`,
+      };
+    }
+    if (res.code === "forbidden") {
+      return { ok: false, error: "Le script newsletter refuse le mot de passe : NEWSLETTER_SECRET doit être identique à la ligne SECRET du script." };
+    }
+    return { ok: false, error: "L'envoi de la newsletter a échoué. Vérifie le script du tableur newsletter (voir les logs)." };
+  });
+
+/* ---------------------------------------------------------------- Mailings */
+
+const NL_MISSING = "Newsletter pas encore branchée : secrets NEWSLETTER_WEBHOOK_URL et NEWSLETTER_SECRET manquants dans Lovable.";
+const NL_OLD_SCRIPT =
+  "Le script du tableur newsletter n'est pas à jour : colle la dernière version de outils/google-sheets/newsletter.gs, puis Déployer → Gérer les déploiements → crayon → Nouvelle version.";
+
+function newsletterError(res: { code?: string; remaining?: number; needed?: number; max?: number }): AdminResult {
+  if (res.code === "config") return { ok: false, error: NL_MISSING };
+  if (res.code === "forbidden") {
+    return { ok: false, error: "Le script newsletter refuse le mot de passe : NEWSLETTER_SECRET doit être identique à la ligne SECRET du script." };
+  }
+  if (res.code === "unknown") return { ok: false, error: NL_OLD_SCRIPT };
+  if (res.code === "quota") {
+    return {
+      ok: false,
+      error: `Gmail limite les envois : il reste ${res.remaining ?? 0} e-mails aujourd'hui pour ${res.needed ?? "?"} destinataire(s). Réessaie demain ou réduis la liste.`,
+    };
+  }
+  if (res.code === "tooMany") return { ok: false, error: `${res.max ?? 100} destinataires maximum par envoi (limite Gmail).` };
+  return { ok: false, error: "Le script du tableur newsletter a échoué. Regarde ses « Exécutions » dans Apps Script." };
+}
+
+export type MailingInfo =
+  | { ok: true; templates: { name: string; subject: string; body: string }[]; subscribers: number | null; quota: number | null }
+  | { ok: false; error: string };
+
+/** Modèles enregistrés, nombre d'abonnés et e-mails encore possibles aujourd'hui. */
+export const adminMailingInfo = createServerFn({ method: "POST" }).handler(async (): Promise<MailingInfo> => {
+  if (!(await requireLogin())) return NOT_LOGGED;
+  const nl = await import("./newsletter.server");
+  if (!nl.newsletterConfigured()) return { ok: false, error: NL_MISSING };
+  const [tpl, count] = await Promise.all([nl.callNewsletter({ action: "templates" }), nl.callNewsletter({ action: "count" })]);
+  if (tpl.ok !== true) return newsletterError(tpl) as { ok: false; error: string };
+  return {
+    ok: true,
+    templates: tpl.templates ?? [],
+    subscribers: typeof count.count === "number" ? count.count : null,
+    quota: typeof count.quota === "number" ? count.quota : null,
+  };
+});
+
+const templateInput = z.object({
+  name: z.string().trim().min(1, "Donne un nom au modèle.").max(100),
+  subject: z.string().trim().max(200),
+  body: z.string().trim().min(1, "Le texte est vide.").max(10000),
+});
+
+export const adminSaveTemplate = createServerFn({ method: "POST" })
+  .inputValidator((d) => templateInput.parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!(await requireLogin())) return NOT_LOGGED;
+    const nl = await import("./newsletter.server");
+    const res = await nl.callNewsletter({ action: "saveTemplate", ...data });
+    return res.ok === true ? { ok: true, message: `Modèle « ${data.name} » enregistré.` } : newsletterError(res);
+  });
+
+export const adminDeleteTemplate = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ name: z.string().trim().min(1).max(100) }).parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!(await requireLogin())) return NOT_LOGGED;
+    const nl = await import("./newsletter.server");
+    const res = await nl.callNewsletter({ action: "deleteTemplate", name: data.name });
+    return res.ok === true ? { ok: true, message: `Modèle « ${data.name} » supprimé.` } : newsletterError(res);
+  });
+
+const sendInput = z
+  .object({
+    subject: z.string().trim().min(1, "L'objet est vide.").max(200),
+    body: z.string().trim().min(1, "Le texte est vide.").max(10000),
+    audience: z.enum(["abonnes", "liste"]),
+    recipients: z
+      .array(z.object({ email: z.string().trim().toLowerCase().email(), firstName: z.string().trim().max(80) }))
+      .max(100, "100 destinataires maximum par envoi (limite Gmail).")
+      .default([]),
+  })
+  .refine((d) => d.audience === "abonnes" || d.recipients.length > 0, { message: "Ajoute au moins une adresse." });
+
+/** Envoie un mailing personnalisé (prénom) depuis le Gmail Pro'pulse. */
+export const adminSendMailing = createServerFn({ method: "POST" })
+  .inputValidator((d) => sendInput.parse(d))
+  .handler(async ({ data }): Promise<AdminResult> => {
+    if (!(await requireLogin())) return NOT_LOGGED;
+    const { usesCircle } = await import("./mailing");
+    if (usesCircle(data.subject + data.body)) {
+      return { ok: false, error: "Le texte contient encore {cercle}, {date}… : choisis un cercle ou retire ces mots." };
+    }
+    const nl = await import("./newsletter.server");
+    const res = await nl.callNewsletter({
+      action: "send",
+      subject: data.subject,
+      body: data.body,
+      audience: data.audience,
+      recipients: data.audience === "liste" ? data.recipients : [],
+      unsubscribeBase: nl.newsletterUrl(),
+    });
+    if (res.ok === true) return { ok: true, message: `Mailing envoyé à ${res.sent ?? 0} personne(s).` };
+    return newsletterError(res);
   });

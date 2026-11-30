@@ -1,5 +1,5 @@
 /** Formulaire d'inscription à un cercle : validation (schéma partagé) + Turnstile + fonction serveur. */
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
@@ -32,6 +32,7 @@ const COPY = defineCopy({
       "J'accepte que mes données soient utilisées par Pro'pulse uniquement pour l'organisation de ce cercle.",
     privacy: "Politique de confidentialité",
     sending: "Envoi…",
+    slow: "Enregistrement en cours, ça prend quelques secondes. Ne ferme pas la page.",
     submit: "Je m'inscris",
     doneTitle: "C'est noté !",
     doneText: "On a hâte de te rencontrer. On t'envoie les détails pratiques avant le cercle.",
@@ -63,6 +64,7 @@ const COPY = defineCopy({
     consent: "I agree that Pro'pulse may use my data only to organise this circle.",
     privacy: "Privacy policy",
     sending: "Sending…",
+    slow: "Saving your request, this takes a few seconds. Please don't close the page.",
     submit: "Register",
     doneTitle: "You're in!",
     doneText: "We can't wait to meet you. We'll send you the practical details before the circle.",
@@ -114,6 +116,13 @@ export function RegistrationForm({
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  // L'enregistrement dans le Google Sheet prend 2 à 5 secondes : on rassure après 1,5 s d'attente.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!pending) return setSlow(false);
+    const id = window.setTimeout(() => setSlow(true), 1500);
+    return () => window.clearTimeout(id);
+  }, [pending]);
   const [done, setDone] = useState(false);
 
   const academicMessage = lang === "en" ? ACADEMIC_EMAIL_MESSAGE_EN : ACADEMIC_EMAIL_MESSAGE;
@@ -294,9 +303,22 @@ export function RegistrationForm({
         </p>
       )}
 
-      <Button type="submit" size="lg" disabled={pending} className="w-full sm:w-auto">
-        {pending ? t.sending : onRequest ? t.requestSubmit : t.submit}
-      </Button>
+      <div className="space-y-3">
+        <Button type="submit" size="lg" disabled={pending} aria-busy={pending} className="w-full sm:w-auto">
+          {pending && (
+            <span
+              aria-hidden="true"
+              className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
+            />
+          )}
+          {pending ? t.sending : onRequest ? t.requestSubmit : t.submit}
+        </Button>
+        {slow && (
+          <p role="status" className="text-sm font-semibold text-brand-ink">
+            {t.slow}
+          </p>
+        )}
+      </div>
     </form>
   );
 }

@@ -1,7 +1,9 @@
-# Recevoir les demandes de place dans Google Sheets
+# Recevoir les demandes de place et les messages des pros dans Google Sheets
 
 Le formulaire d'une page de cercle envoie chaque demande dans le Google Sheet « réponse formulaire »,
 **un onglet par cercle**, créé tout seul au premier inscrit (ex. « 2026-12-15 Le conseil, vu de l'intérieur »).
+Les messages du formulaire « Vous êtes pro ? » (page À propos) arrivent dans l'onglet **« Messages des pros »**.
+Tant que le Google Sheet n'est pas branché, ces messages restent enregistrés dans la base Lovable, comme avant.
 Tout est gratuit. À faire **une seule fois** (environ 10 minutes).
 
 ## 1. Coller le script dans le tableur
@@ -61,6 +63,30 @@ Les e-mails partent **du compte Gmail propriétaire du tableur** (gratuit, limit
 pour un compte Gmail). Au premier envoi, Google redemande une autorisation (accès à Gmail) : c'est normal.
 La date d'envoi est notée dans la colonne « Dernier rappel envoyé ».
 
+## Places limitées
+
+Si un cercle a un nombre de places (champ « Nombre de places » de l'espace équipe, ou `capacity` dans
+`cercles.json`), sa page affiche « X places restantes ». Le compteur baisse à **chaque demande reçue**
+(chaque ligne de l'onglet du cercle). Quand il arrive à zéro, le formulaire est remplacé par « Complet ».
+Supprimer une ligne de l'onglet (désistement) libère une place.
+
+## Mettre à jour un script déjà installé
+
+À faire après chaque modification de `inscriptions.gs` sur GitHub (dernière : 30 novembre 2026,
+compteur de places et téléphone qui garde son 0) :
+
+1. Copier le contenu à jour de `inscriptions.gs` (bouton Copier sur GitHub).
+2. Dans Apps Script : tout sélectionner, coller, puis **remettre votre ligne `const SECRET = …`**
+   (votre mot de passe, pas `REMPLACER-…`). Enregistrer (Cmd + S).
+3. **Déployer → Gérer les déploiements → crayon → Version : Nouvelle version → Déployer.**
+   L'adresse `/exec` ne change pas : rien à modifier dans Lovable.
+
+## Ancien paragraphe : script installé avant le 30 novembre 2026 ?
+
+Pour recevoir aussi les messages des pros : recoller le contenu à jour de `inscriptions.gs` (en gardant
+**votre** ligne `const SECRET = …`), enregistrer, puis **Déployer → Gérer les déploiements → crayon →
+Version : Nouvelle version → Déployer**. L'adresse `/exec` ne change pas.
+
 ## À savoir
 
 - **Modifier le script** plus tard : après l'avoir enregistré, faire **Déployer → Gérer les déploiements →
@@ -72,3 +98,56 @@ La date d'envoi est notée dans la colonne « Dernier rappel envoyé ».
 - La colonne « Statut » est libre (« retenu·e », « liste d'attente »…). Seul le mot « retenu » compte
   pour le menu de rappel.
 - Si le tableur change de propriétaire (ex. compte de l'équipe), les rappels partiront de ce nouveau compte.
+
+---
+
+# Newsletter (tableur « newsletter » du compte Pro'pulse)
+
+La page **/newsletter** du site (lien à mettre en bio Instagram / Linktree :
+https://propulse-students.lovable.app/newsletter) range chaque inscription dans l'onglet **« Abonnés »**
+du tableur newsletter. Dans l'espace équipe, le bouton **« Annoncer »** d'un cercle envoie un e-mail simple
+à tous les abonnés actifs, avec un lien de désinscription en un clic. La section **« Mailings »** de
+l'espace équipe envoie des e-mails personnalisés avec le prénom (voir plus bas).
+
+## Installation (une fois, connecté·e au compte Pro'pulse, en fenêtre privée)
+
+1. Ouvrir le tableur newsletter → **Extensions → Apps Script**.
+2. Tout effacer, coller le contenu de **`newsletter.gs`** (ce dossier, sur GitHub → bouton Copier).
+3. Ligne `const SECRET = "…"` : mettre un mot de passe long inventé (peut être différent de celui des
+   inscriptions). Enregistrer (Cmd + S).
+4. **Déployer → Nouveau déploiement → Application Web** : « Moi » et **« Tout le monde »** → Déployer →
+   autoriser (Advanced → Go to… → Allow). Copier l'adresse `/exec`.
+5. Dans Lovable → Secrets : `NEWSLETTER_WEBHOOK_URL` = l'adresse `/exec`, `NEWSLETTER_SECRET` = le mot de
+   passe de l'étape 3. Puis **Publier**.
+
+## Annoncer un cercle
+
+1. Ajouter le cercle (espace équipe), puis **Publier** dans Lovable : la page doit être en ligne.
+2. Espace équipe → bouton **« Annoncer »** sur le cercle → confirmer.
+3. Chaque abonné reçoit l'e-mail dans sa langue (français ou anglais). L'envoi est noté dans l'onglet « Envois ».
+
+## Mailings personnalisés (espace équipe → section « Mailings »)
+
+1. Choisir un modèle : **Annonce d'un cercle** (2 à 3 semaines avant), **Remerciement après un cercle**,
+   un modèle de l'équipe, ou **Nouveau mailing (vierge)**.
+2. Choisir le cercle concerné : `{cercle}`, `{date}`, `{lieu}`, `{intervenant}` et `{lien}` se remplissent seuls.
+   `{prenom}` est remplacé par le prénom de chaque personne (s'il manque : « Bonjour, »).
+3. Destinataires : les **abonnés de la newsletter** (avec lien de désinscription), ou une **liste collée à la
+   main**, une personne par ligne : `Léa ; lea@univ.fr` (ou juste l'adresse). Pour tester : ta seule adresse.
+4. Vérifier l'**aperçu**, puis **Envoyer**. L'envoi est noté dans l'onglet « Envois ».
+
+**Enregistrer comme modèle** range le texte dans l'onglet **« Modèles »** du tableur newsletter (même nom =
+remplacement). On peut aussi y corriger un modèle à la main.
+
+**Script installé avant le 30 novembre 2026 ?** Les mailings ont besoin de la dernière version de
+`newsletter.gs` : Apps Script → tout remplacer par le nouveau code **en gardant ta ligne `SECRET`** →
+Enregistrer → **Déployer → Gérer les déploiements → crayon → Version : Nouvelle version → Déployer**
+(l'adresse `/exec` ne change pas, rien à toucher dans Lovable).
+
+## À savoir
+
+- **Limite Gmail** : environ 100 e-mails par jour pour un compte Gmail gratuit. Au-delà, le site prévient
+  et il faut réessayer le lendemain.
+- **Désinscription** : le lien de chaque e-mail passe la ligne à « désinscrit » (elle reste pour l'historique ;
+  la supprimer à la main si la personne demande l'effacement de ses données).
+- Se réinscrire avec la même adresse réactive simplement la ligne (pas de doublon).

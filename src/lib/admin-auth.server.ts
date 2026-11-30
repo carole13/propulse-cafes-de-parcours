@@ -13,7 +13,8 @@ const MAX_AGE = 7 * 24 * 3600;
 const enc = new TextEncoder();
 
 function password(): string | null {
-  const p = process.env["ADMIN_PASSWORD"];
+  // Espaces et retours à la ligne en trop (copier-coller) ignorés.
+  const p = process.env["ADMIN_PASSWORD"]?.trim();
   return p && p.length >= 12 ? p : null;
 }
 
@@ -39,7 +40,7 @@ export async function checkPassword(candidate: string): Promise<boolean> {
   const p = password();
   if (!p) return false;
   // On compare des empreintes de même longueur, pas les textes eux-mêmes.
-  const [a, b] = await Promise.all([hmac("pp-compare", candidate), hmac("pp-compare", p)]);
+  const [a, b] = await Promise.all([hmac("pp-compare", candidate.trim()), hmac("pp-compare", p)]);
   return sameString(a, b);
 }
 
